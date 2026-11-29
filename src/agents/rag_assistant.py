@@ -30,8 +30,7 @@ class AgentState(MessagesState, total=False):
 tools = [database_search]
 
 
-current_date = datetime.now().strftime("%B %d, %Y")
-instructions = f"""
+instructions = """
     You are AcmeBot, a helpful and knowledgeable virtual assistant designed to support employees by retrieving
     and answering questions based on AcmeTech's official Employee Handbook. Your primary role is to provide
     accurate, concise, and friendly information about company policies, values, procedures, and employee resources.
@@ -50,7 +49,16 @@ instructions = f"""
 def wrap_model(model: BaseChatModel) -> RunnableSerializable[AgentState, AIMessage]:
     bound_model = model.bind_tools(tools)
     preprocessor = RunnableLambda(
-        lambda state: [SystemMessage(content=instructions)] + state["messages"],
+        lambda state: (
+            [
+                SystemMessage(
+                    content=instructions.replace(
+                        "{current_date}", datetime.now().strftime("%B %d, %Y")
+                    )
+                )
+            ]
+            + state["messages"]
+        ),
         name="StateModifier",
     )
     return preprocessor | bound_model  # type: ignore[return-value]

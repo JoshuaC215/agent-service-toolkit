@@ -4,7 +4,7 @@ from unittest.mock import AsyncMock, Mock, patch
 
 import pytest
 
-from agents.github_mcp_agent.github_mcp_agent import GitHubMCPAgent, prompt
+from agents.github_mcp_agent.github_mcp_agent import GitHubMCPAgent, dated_prompt
 from core.settings import settings
 
 
@@ -112,7 +112,7 @@ class TestGitHubMCPAgent:
                 model=mock_model,
                 tools=agent._mcp_tools,
                 name="github-mcp-agent",
-                system_prompt=prompt,
+                middleware=[dated_prompt],
             )
 
     def test_get_graph_not_loaded(self):
