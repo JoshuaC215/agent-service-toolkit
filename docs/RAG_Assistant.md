@@ -37,7 +37,7 @@ To create a RAG assistant:
 4. Open [`rag_assistant.py` file](../src/agents/rag_assistant.py) and update the agent's instuctions to describe what the assistant's speciality is and what knowledge it has access to, for example:
 
    ```python
-   instructions = f"""
+   instructions = """
        You are a helpful HR assistant with the ability to search a database containing information on our company's policies, benefits and handbook.
        Today's date is {current_date}.
 
@@ -50,6 +50,8 @@ To create a RAG assistant:
        - Only use information from the database. Do not use information from outside sources.
        """
    ```
+
+   Keep `{current_date}` as a placeholder. The assistant fills it before each model call, so a running service uses the current local date.
 
 5. Open [`streamlit_app.py` file](../src/streamlit_app.py) and update the agent's welcome message:
 

@@ -4,6 +4,7 @@ import logging
 from datetime import datetime
 
 from langchain.agents import create_agent
+from langchain.agents.middleware import ModelRequest, dynamic_prompt
 from langchain_core.tools import BaseTool
 from langchain_mcp_adapters.client import MultiServerMCPClient
 from langchain_mcp_adapters.sessions import Connection, StreamableHttpConnection
@@ -14,8 +15,7 @@ from core import get_model, settings
 
 logger = logging.getLogger(__name__)
 
-current_date = datetime.now().strftime("%B %d, %Y")
-prompt = f"""
+prompt = """
 You are GitHubBot, a specialized assistant for GitHub repository management and development workflows.
 You have access to GitHub MCP tools that allow you to interact with GitHub repositories, issues, pull requests,
 and other GitHub resources. Today's date is {current_date}.
@@ -38,6 +38,11 @@ Guidelines:
 
 NOTE: You have access to GitHub MCP tools that provide direct GitHub API access.
 """
+
+
+@dynamic_prompt
+def dated_prompt(request: ModelRequest) -> str:
+    return prompt.replace("{current_date}", datetime.now().strftime("%B %d, %Y"))
 
 
 class GitHubMCPAgent(LazyLoadingAgent):
@@ -94,7 +99,7 @@ class GitHubMCPAgent(LazyLoadingAgent):
             model=model,
             tools=self._mcp_tools,
             name="github-mcp-agent",
-            system_prompt=prompt,
+            middleware=[dated_prompt],
         )
 
 
