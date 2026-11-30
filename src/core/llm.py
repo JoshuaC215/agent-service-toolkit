@@ -42,6 +42,10 @@ _MODEL_TABLE = (
 )
 
 
+# Bedrock reserves max_tokens against the TPM quota at request start, so not the 128k model max.
+BEDROCK_MAX_TOKENS = 8192
+
+
 class FakeToolModel(FakeListChatModel):
     def __init__(self, responses: list[str]):
         super().__init__(responses=responses)
@@ -117,7 +121,8 @@ def get_model(model_name: AllModelEnum, /) -> ModelT:
             return ChatGroq(model=api_model_name, temperature=0.0)  # type: ignore[call-arg]
         return ChatGroq(model=api_model_name, temperature=0.5)  # type: ignore[call-arg]
     if model_name in AWSModelName:
-        return ChatBedrock(model=api_model_name)
+        # Unset, langchain-aws sends max_tokens=1024 for Anthropic models.
+        return ChatBedrock(model=api_model_name, max_tokens=BEDROCK_MAX_TOKENS)
     if model_name in OllamaModelName:
         if not settings.OLLAMA_MODEL:
             raise ValueError("Ollama model must be configured")
