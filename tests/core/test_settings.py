@@ -35,6 +35,7 @@ def test_settings_default_values():
     assert settings.PORT == 8080
     assert settings.USE_AWS_BEDROCK is False
     assert settings.USE_FAKE_MODEL is False
+    assert settings.AGENT_RECURSION_LIMIT == 25
 
 
 def test_settings_no_api_keys():
@@ -281,3 +282,20 @@ def test_settings_log_level_invalid():
     with patch.dict(os.environ, {"OPENAI_API_KEY": "test_key", "LOG_LEVEL": "INVALID"}, clear=True):
         with pytest.raises(ValueError, match="validation error for Settings\nLOG_LEVEL\n"):
             Settings(_env_file=None)
+
+
+@pytest.mark.parametrize("limit", ["0", "1", "2"])
+def test_agent_recursion_limit_below_three_is_rejected(limit):
+    # Below 3 no agent can reach its model and answer; fail at startup instead.
+    with patch.dict(
+        os.environ, {"OPENAI_API_KEY": "test_key", "AGENT_RECURSION_LIMIT": limit}, clear=True
+    ):
+        with pytest.raises(ValidationError):
+            _ = Settings(_env_file=None)
+
+
+def test_agent_recursion_limit_from_env():
+    with patch.dict(
+        os.environ, {"OPENAI_API_KEY": "test_key", "AGENT_RECURSION_LIMIT": "3"}, clear=True
+    ):
+        assert Settings(_env_file=None).AGENT_RECURSION_LIMIT == 3

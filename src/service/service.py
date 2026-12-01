@@ -174,6 +174,7 @@ async def _handle_input(
         metadata={"user_id": user_id, "agent_id": agent_id},
         run_id=run_id,
         callbacks=callbacks,
+        recursion_limit=settings.AGENT_RECURSION_LIMIT,
     )
 
     # Check for interrupts that need to be resumed
