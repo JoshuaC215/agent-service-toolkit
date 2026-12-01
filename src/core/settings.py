@@ -76,6 +76,12 @@ class Settings(BaseSettings):
     HOST: str = "0.0.0.0"
     PORT: int = 8080
     GRACEFUL_SHUTDOWN_TIMEOUT: int = 30
+    # LangGraph recursion_limit for every agent run: a limit on graph steps (node
+    # executions), not a model-call budget. The RemainingSteps guards in research_assistant
+    # and rag_assistant end a run that is still calling tools near this limit; LangGraph's
+    # own default (10,007 since early 2026) would let a looping model make thousands of
+    # model and tool calls first. Minimum 3: an input guard and one model call.
+    AGENT_RECURSION_LIMIT: int = Field(default=25, ge=3)
     LOG_LEVEL: LogLevel = LogLevel.WARNING
 
     AUTH_SECRET: SecretStr | None = None

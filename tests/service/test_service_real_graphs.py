@@ -15,13 +15,17 @@ from unittest.mock import patch
 import httpx
 import pytest
 import pytest_asyncio
+from langchain_core.language_models.fake_chat_models import GenericFakeChatModel
 from langchain_core.messages import AIMessage
 from langgraph.checkpoint.memory import MemorySaver
 from langgraph.checkpoint.sqlite.aio import AsyncSqliteSaver
 from langgraph.graph import END, MessagesState, StateGraph
 from langgraph.types import StreamWriter, interrupt
 
+import agents.rag_assistant as rag_assistant
+import agents.research_assistant as research_assistant
 from agents.utils import CustomData
+from core import settings
 from service import app
 
 
@@ -278,3 +282,130 @@ async def test_stream_continues_after_empty_supervisor_update(node_name, update)
 
         assert [event["type"] for event in events] == ["message"]
         assert streamed_messages(events) == [("ai", "all done")]
+
+
+NEED_MORE_STEPS = "Sorry, need more steps to process this request."
+
+
+class ToolLoopModel(GenericFakeChatModel):
+    """A fake model for the agents' tool loop; tools are bound but never consulted.
+    Streaming is off because the fake model's token stream drops tool calls."""
+
+    disable_streaming: bool = True
+
+    def bind_tools(self, tools, **kwargs):
+        return self
+
+
+def tool_call_message(n: int) -> AIMessage:
+    # An unknown tool name: ToolNode answers with an error ToolMessage and the loop goes on.
+    call = {"name": "no_such_tool", "args": {}, "id": f"call_{n}", "type": "tool_call"}
+    return AIMessage(content="", tool_calls=[call])
+
+
+def looping_model(calls: list[int]) -> ToolLoopModel:
+    """Asks for a tool on every call and never answers."""
+
+    def responses():
+        while True:
+            calls.append(1)
+            yield tool_call_message(len(calls))
+
+    return ToolLoopModel(messages=responses())
+
+
+def finishing_model(calls: list[int], tool_rounds: int) -> ToolLoopModel:
+    """Asks for a tool `tool_rounds` times, then answers."""
+
+    def responses():
+        while True:
+            calls.append(1)
+            if len(calls) <= tool_rounds:
+                yield tool_call_message(len(calls))
+            else:
+                yield AIMessage(content=f"answer after {tool_rounds} tool calls")
+
+    return ToolLoopModel(messages=responses())
+
+
+AGENT_MODULES = [research_assistant, rag_assistant]
+
+
+def agent_id(module) -> str:
+    return module.__name__.split(".")[-1]
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("agent_module", AGENT_MODULES, ids=agent_id)
+@pytest.mark.parametrize("limit", [3, 4, 25, 26])
+async def test_invoke_bounds_a_model_that_keeps_calling_tools(
+    checkpointer, agent_module, limit
+) -> None:
+    """/invoke passes AGENT_RECURSION_LIMIT to the real agents, and their RemainingSteps
+    guard ends a model that keeps calling tools with a message, for odd and even limits,
+    instead of LangGraph's default of about 5,000 model calls."""
+    calls: list[int] = []
+    agents = {"looping": agent_module.agent.compile(checkpointer=checkpointer)}
+    with (
+        patch.object(agent_module, "get_model", lambda *a, **k: looping_model(calls)),
+        patch.object(settings, "AGENT_RECURSION_LIMIT", limit),
+    ):
+        async with client_for(agents) as client:
+            response = await client.post(
+                "/looping/invoke", json={"message": "hi", "thread_id": "t"}
+            )
+    assert response.status_code == 200
+    assert response.json()["content"] == NEED_MORE_STEPS
+    # For these graphs (input guard, then model <-> tools): one step for the guard, then
+    # two per model/tool round. A property of this graph shape, not of LangGraph.
+    assert len(calls) == (limit - 1) // 2
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("agent_module", AGENT_MODULES, ids=agent_id)
+@pytest.mark.parametrize("limit", [3, 4, 25, 26])
+@pytest.mark.parametrize("extra_rounds", [0, 1], ids=["fits", "one-too-many"])
+async def test_invoke_returns_the_answer_when_the_model_finishes_within_the_limit(
+    checkpointer, agent_module, limit, extra_rounds
+) -> None:
+    """Control for the guard: a model that uses the most tool rounds the limit allows and
+    then answers gets its answer back. One more round gets the "need more steps" reply,
+    so the guard stops neither earlier nor later than the limit requires."""
+    most_rounds = (limit - 1) // 2 - 1
+    rounds = most_rounds + extra_rounds
+    calls: list[int] = []
+    agents = {"finishing": agent_module.agent.compile(checkpointer=checkpointer)}
+    with (
+        patch.object(agent_module, "get_model", lambda *a, **k: finishing_model(calls, rounds)),
+        patch.object(settings, "AGENT_RECURSION_LIMIT", limit),
+    ):
+        async with client_for(agents) as client:
+            response = await client.post(
+                "/finishing/invoke", json={"message": "hi", "thread_id": "t"}
+            )
+    assert response.status_code == 200
+    if extra_rounds == 0:
+        assert response.json()["content"] == f"answer after {rounds} tool calls"
+    else:
+        assert response.json()["content"] == NEED_MORE_STEPS
+    assert len(calls) == most_rounds + 1
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("agent_module", AGENT_MODULES, ids=agent_id)
+async def test_stream_bounds_a_model_that_keeps_calling_tools(checkpointer, agent_module) -> None:
+    """/stream builds its run config in the same _handle_input, so it gets the limit too."""
+    calls: list[int] = []
+    agents = {"looping": agent_module.agent.compile(checkpointer=checkpointer)}
+    with (
+        patch.object(agent_module, "get_model", lambda *a, **k: looping_model(calls)),
+        patch.object(settings, "AGENT_RECURSION_LIMIT", 25),
+    ):
+        async with client_for(agents) as client:
+            events = await stream_events(
+                client,
+                "/looping/stream",
+                {"message": "hi", "thread_id": "t", "stream_tokens": False},
+            )
+    assert streamed_messages(events)[-1] == ("ai", NEED_MORE_STEPS)
+    assert len(calls) == 12
