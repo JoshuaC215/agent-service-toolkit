@@ -1,9 +1,10 @@
+import asyncio
 import inspect
 import json
 import logging
 import warnings
 from collections.abc import AsyncGenerator
-from contextlib import asynccontextmanager
+from contextlib import aclosing, asynccontextmanager, suppress
 from typing import Annotated, Any
 from uuid import UUID, uuid4
 
@@ -240,17 +241,53 @@ async def invoke(user_input: UserInput, agent_id: str = DEFAULT_AGENT) -> ChatMe
         raise HTTPException(status_code=500, detail="Unexpected error")
 
 
-async def message_generator(
-    user_input: StreamInput, agent_id: str = DEFAULT_AGENT
+SSE_KEEPALIVE_COMMENT = ": ping\n\n"
+
+
+async def _with_sse_keepalive(
+    source: AsyncGenerator[str, None],
+    interval: float,
 ) -> AsyncGenerator[str, None]:
-    """
-    Generate a stream of messages from the agent.
+    if interval <= 0:
+        async with aclosing(source):
+            async for chunk in source:
+                yield chunk
+        return
 
-    This is the workhorse method for the /stream endpoint.
-    """
-    agent: AgentGraph = get_agent(agent_id)
-    kwargs, run_id = await _handle_input(user_input, agent, agent_id)
+    async def _next_chunk() -> str:
+        return await anext(source)
 
+    next_task: asyncio.Task[str] | None = None
+    try:
+        while True:
+            if next_task is None:
+                next_task = asyncio.create_task(_next_chunk())
+            # Use asyncio.wait rather than wait_for so timeouts don't cancel the underlying stream.
+            done, _ = await asyncio.wait({next_task}, timeout=interval)
+            if not done:
+                yield SSE_KEEPALIVE_COMMENT
+                continue
+            task = next_task
+            next_task = None
+            try:
+                yield task.result()
+            except StopAsyncIteration:
+                break
+    finally:
+        if next_task is not None:
+            if not next_task.done():
+                next_task.cancel()
+            with suppress(asyncio.CancelledError, Exception):
+                await next_task
+        await source.aclose()
+
+
+async def _stream_agent_events(
+    agent: AgentGraph,
+    kwargs: dict[str, Any],
+    run_id: UUID,
+    user_input: StreamInput,
+) -> AsyncGenerator[str, None]:
     try:
         # Process streamed events from the graph and yield messages over the SSE stream.
         async for stream_event in agent.astream(  # type: ignore[no-matching-overload]
@@ -349,8 +386,28 @@ async def message_generator(
     except Exception as e:
         logger.error(f"Error in message generator: {e}")
         yield f"data: {json.dumps({'type': 'error', 'content': 'Internal server error'})}\n\n"
-    finally:
-        yield "data: [DONE]\n\n"
+
+
+async def message_generator(
+    user_input: StreamInput, agent_id: str = DEFAULT_AGENT
+) -> AsyncGenerator[str, None]:
+    """
+    Generate a stream of messages from the agent.
+
+    This is the workhorse method for the /stream endpoint.
+    """
+    agent: AgentGraph = get_agent(agent_id)
+    kwargs, run_id = await _handle_input(user_input, agent, agent_id)
+
+    async with aclosing(
+        _with_sse_keepalive(
+            _stream_agent_events(agent, kwargs, run_id, user_input),
+            settings.SSE_KEEPALIVE_INTERVAL,
+        )
+    ) as stream:
+        async for chunk in stream:
+            yield chunk
+    yield "data: [DONE]\n\n"
 
 
 def _create_ai_message(parts: dict) -> AIMessage:

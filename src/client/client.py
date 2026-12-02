@@ -250,11 +250,13 @@ class AgentClient:
             ) as response:
                 response.raise_for_status()
                 for line in response.iter_lines():
-                    if line.strip():
-                        parsed = self._parse_stream_line(line)
-                        if parsed is None:
-                            break
-                        yield parsed
+                    stripped = line.strip()
+                    if not stripped or stripped.startswith(":"):
+                        continue
+                    parsed = self._parse_stream_line(stripped)
+                    if parsed is None:
+                        break
+                    yield parsed
         except httpx.HTTPError as e:
             raise AgentClientError(f"Error: {e}")
 
@@ -308,13 +310,15 @@ class AgentClient:
                 ) as response:
                     response.raise_for_status()
                     async for line in response.aiter_lines():
-                        if line.strip():
-                            parsed = self._parse_stream_line(line)
-                            if parsed is None:
-                                break
-                            # Don't yield empty string tokens as they cause generator issues
-                            if parsed != "":
-                                yield parsed
+                        stripped = line.strip()
+                        if not stripped or stripped.startswith(":"):
+                            continue
+                        parsed = self._parse_stream_line(stripped)
+                        if parsed is None:
+                            break
+                        # Don't yield empty string tokens as they cause generator issues
+                        if parsed != "":
+                            yield parsed
             except httpx.HTTPError as e:
                 raise AgentClientError(f"Error: {e}")
 
