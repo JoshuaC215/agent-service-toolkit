@@ -33,6 +33,7 @@ def test_settings_default_values():
     settings = Settings(_env_file=None)
     assert settings.HOST == "0.0.0.0"
     assert settings.PORT == 8080
+    assert settings.SSE_KEEPALIVE_INTERVAL == 15.0
     assert settings.USE_AWS_BEDROCK is False
     assert settings.USE_FAKE_MODEL is False
 
@@ -281,3 +282,15 @@ def test_settings_log_level_invalid():
     with patch.dict(os.environ, {"OPENAI_API_KEY": "test_key", "LOG_LEVEL": "INVALID"}, clear=True):
         with pytest.raises(ValueError, match="validation error for Settings\nLOG_LEVEL\n"):
             Settings(_env_file=None)
+
+
+def test_settings_sse_keepalive_interval_from_env():
+    with patch.dict(
+        os.environ, {"OPENAI_API_KEY": "test_key", "SSE_KEEPALIVE_INTERVAL": "0"}, clear=True
+    ):
+        assert Settings(_env_file=None).SSE_KEEPALIVE_INTERVAL == 0.0
+
+    with patch.dict(
+        os.environ, {"OPENAI_API_KEY": "test_key", "SSE_KEEPALIVE_INTERVAL": "30"}, clear=True
+    ):
+        assert Settings(_env_file=None).SSE_KEEPALIVE_INTERVAL == 30.0

@@ -238,6 +238,73 @@ async def test_astream(agent_client):
         assert "500 Internal Server Error" in str(exc.value)
 
 
+def test_stream_ignores_sse_comments(agent_client):
+    events = [
+        ": ping",
+        "",
+        f"data: {json.dumps({'type': 'token', 'content': 'Hello'})}",
+        ": ping",
+        ": keep-alive",
+        f"data: {json.dumps({'type': 'token', 'content': ' world'})}",
+        f"data: {json.dumps({'type': 'message', 'content': {'type': 'ai', 'content': 'Hello world'}})}",
+        ": ping",
+        "data: [DONE]",
+    ]
+
+    mock_response = Mock()
+    mock_response.status_code = 200
+    mock_response.iter_lines.return_value = events
+    mock_response.request = Request("POST", "http://test/stream")
+    mock_response.__enter__ = Mock(return_value=mock_response)
+    mock_response.__exit__ = Mock(return_value=None)
+
+    with patch("httpx.stream", return_value=mock_response):
+        responses = list(agent_client.stream("hi"))
+
+    assert responses[:2] == ["Hello", " world"]
+    assert isinstance(responses[2], ChatMessage)
+    assert responses[2].content == "Hello world"
+    assert len(responses) == 3
+
+
+@pytest.mark.asyncio
+async def test_astream_ignores_sse_comments(agent_client):
+    events = [
+        ": ping",
+        "",
+        f"data: {json.dumps({'type': 'token', 'content': 'Hello'})}",
+        ": ping",
+        ": keep-alive",
+        f"data: {json.dumps({'type': 'token', 'content': ' world'})}",
+        f"data: {json.dumps({'type': 'message', 'content': {'type': 'ai', 'content': 'Hello world'}})}",
+        ": ping",
+        "data: [DONE]",
+    ]
+
+    async def async_events():
+        for event in events:
+            yield event
+
+    mock_response = AsyncMock()
+    mock_response.status_code = 200
+    mock_response.request = Request("POST", "http://test/stream")
+    mock_response.raise_for_status = Mock()
+    mock_response.aiter_lines = Mock(return_value=async_events())
+    mock_response.__aenter__ = AsyncMock(return_value=mock_response)
+
+    mock_client = AsyncMock()
+    mock_client.__aenter__.return_value = mock_client
+    mock_client.stream = Mock(return_value=mock_response)
+
+    with patch("httpx.AsyncClient", return_value=mock_client):
+        responses = [r async for r in agent_client.astream("hi")]
+
+    assert responses[:2] == ["Hello", " world"]
+    assert isinstance(responses[2], ChatMessage)
+    assert responses[2].content == "Hello world"
+    assert len(responses) == 3
+
+
 @pytest.mark.asyncio
 async def test_acreate_feedback(agent_client):
     """Test asynchronous feedback creation."""
