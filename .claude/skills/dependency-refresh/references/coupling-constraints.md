@@ -44,6 +44,9 @@ and release notes.
   whole chain together.
 - **Provider adapters can cap shared libs** (e.g. `langchain-google-vertexai`
   capping `pyarrow`) — a floor that won't move is usually one of these.
+- **`langchain-google-genai` ⇄ `langchain-google-vertexai` share `google-genai`.**
+  genai 4.5+ needs `google-genai>=3.3`, while vertexai's `google-cloud-aiplatform`
+  caps `google-genai<3`; genai stays on 4.4.x until aiplatform lifts the cap.
 - **Adapter majors can change real-API behavior** (transports, structured
   output defaults) that the fake-model e2e can't exercise — check those paths
   with a real provider key before trusting the bump in production.
