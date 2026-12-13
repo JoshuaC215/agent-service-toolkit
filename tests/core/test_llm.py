@@ -10,13 +10,14 @@ from langchain_core.language_models.fake_chat_models import FakeListChatModel
 from langchain_core.messages import HumanMessage
 from langchain_groq import ChatGroq
 from langchain_ollama import ChatOllama
-from langchain_openai import ChatOpenAI
+from langchain_openai import AzureChatOpenAI, ChatOpenAI
 from pydantic import SecretStr
 
 from core.llm import BEDROCK_MAX_TOKENS, get_model
 from schema.models import (
     AnthropicModelName,
     AWSModelName,
+    AzureOpenAIModelName,
     FakeModelName,
     GroqModelName,
     OllamaModelName,
@@ -99,6 +100,30 @@ def test_get_model_openrouter_requires_key():
     with patch("core.settings.settings.OPENROUTER_API_KEY", None):
         with pytest.raises(ValueError, match="OpenRouter API key must be configured"):
             _get_model_uncached(OpenRouterModelName.GEMINI_36_FLASH)
+
+
+def test_get_model_azure_uses_deployment_map():
+    with (
+        patch("core.settings.settings.AZURE_OPENAI_API_KEY", SecretStr("test_key")),
+        patch("core.settings.settings.AZURE_OPENAI_ENDPOINT", "https://test.openai.azure.com"),
+        patch(
+            "core.settings.settings.AZURE_OPENAI_DEPLOYMENT_MAP",
+            {"gpt-5": "my-gpt5", "gpt-5-mini": "my-gpt5-mini"},
+        ),
+    ):
+        model = _get_model_uncached(AzureOpenAIModelName.AZURE_GPT_5_MINI)
+        assert isinstance(model, AzureChatOpenAI)
+        assert model.deployment_name == "my-gpt5-mini"
+
+
+def test_get_model_azure_requires_mapped_deployment():
+    with (
+        patch("core.settings.settings.AZURE_OPENAI_API_KEY", SecretStr("test_key")),
+        patch("core.settings.settings.AZURE_OPENAI_ENDPOINT", "https://test.openai.azure.com"),
+        patch("core.settings.settings.AZURE_OPENAI_DEPLOYMENT_MAP", {"gpt-5": "my-gpt5"}),
+    ):
+        with pytest.raises(ValueError, match="No Azure deployment mapped"):
+            _get_model_uncached(AzureOpenAIModelName.AZURE_GPT_5_MINI)
 
 
 def test_get_model_fake():

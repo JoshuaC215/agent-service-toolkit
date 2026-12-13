@@ -24,8 +24,10 @@ the same either way, so it is defined once here.
 round-trip (browser → Streamlit websocket → agent service → LLM → back) is
 exercised by the scheduled **Live smoke test** workflow
 (`.github/workflows/live-smoke-test.yml`), which runs `scripts/smoke_live_app.py`
-on a GitHub-hosted runner every Sunday at 09:00 UTC — an hour before this run —
-because that runner has no WebSocket-egress restriction. It runs on its own weekly
+on a GitHub-hosted runner, scheduled every Sunday at 09:00 UTC, because that
+runner has no WebSocket-egress restriction. GitHub routinely starts scheduled runs
+hours late (often after this run), so the latest result is usually last week's —
+the 8-day staleness guard below accounts for that. It runs on its own weekly
 cron, independent of this parity gate, so a fresh result exists on off-weeks too.
 This session is only a **consumer**: do **not** run Playwright or open a WebSocket
 here.
@@ -306,7 +308,7 @@ AGENT_URL=http://localhost:8080 \
 uv run --with playwright python scripts/e2e_ui_tests.py
 # 2) live-model check — one cheap real call through the UI (best-effort, see below):
 uv run --with playwright python scripts/e2e_ui_tests.py \
-  --model=<current cheap model, e.g. gpt-5-nano — confirm against src/schema/models.py> live_model
+  --model=<the OpenAI DEFAULT_MODEL fallback in src/core/settings.py> live_model
 ```
 
 Wait for each server (bounded, ~60s each) before the step that needs it, and

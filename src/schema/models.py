@@ -26,7 +26,7 @@ class OpenAIModelName(StrEnum):
 class AzureOpenAIModelName(StrEnum):
     """https://learn.microsoft.com/en-us/azure/foundry/foundry-models/concepts/models-sold-directly-by-azure"""
 
-    # Values double as Azure deployment names / required_models keys; renaming breaks existing deployment maps.
+    # Value minus the "azure-" prefix is the AZURE_OPENAI_DEPLOYMENT_MAP key; renaming breaks existing maps.
     AZURE_GPT_5 = "azure-gpt-5"
     AZURE_GPT_5_MINI = "azure-gpt-5-mini"
 
@@ -47,7 +47,7 @@ class AnthropicModelName(StrEnum):
 
 
 class GoogleModelName(StrEnum):
-    """https://ai.google.dev/gemini-api/docs/models/gemini"""
+    """https://aistudio.google.com/docs/models"""
 
     GEMINI_31_FLASH_LITE = "gemini-3.1-flash-lite"
     GEMINI_35_FLASH = "gemini-3.5-flash"
@@ -84,6 +84,7 @@ class AWSModelName(StrEnum):
     # Values are global cross-region inference profile IDs; latest Claude on Bedrock rejects bare on-demand model IDs. Single-region deployments may need a us./eu. prefix instead.
     BEDROCK_HAIKU = "global.anthropic.claude-haiku-5-5"
     BEDROCK_SONNET = "global.anthropic.claude-sonnet-5"
+    BEDROCK_SONNET_55 = "global.anthropic.claude-sonnet-5-5"
 
 
 class OllamaModelName(StrEnum):
