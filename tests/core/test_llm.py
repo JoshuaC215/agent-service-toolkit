@@ -108,22 +108,22 @@ def test_get_model_azure_uses_deployment_map():
         patch("core.settings.settings.AZURE_OPENAI_ENDPOINT", "https://test.openai.azure.com"),
         patch(
             "core.settings.settings.AZURE_OPENAI_DEPLOYMENT_MAP",
-            {"gpt-5": "my-gpt5", "gpt-5-mini": "my-gpt5-mini"},
+            {"gpt-6.1-terra": "my-terra", "gpt-6-luna": "my-luna"},
         ),
     ):
-        model = _get_model_uncached(AzureOpenAIModelName.AZURE_GPT_5_MINI)
+        model = _get_model_uncached(AzureOpenAIModelName.AZURE_GPT_6_LUNA)
         assert isinstance(model, AzureChatOpenAI)
-        assert model.deployment_name == "my-gpt5-mini"
+        assert model.deployment_name == "my-luna"
 
 
 def test_get_model_azure_requires_mapped_deployment():
     with (
         patch("core.settings.settings.AZURE_OPENAI_API_KEY", SecretStr("test_key")),
         patch("core.settings.settings.AZURE_OPENAI_ENDPOINT", "https://test.openai.azure.com"),
-        patch("core.settings.settings.AZURE_OPENAI_DEPLOYMENT_MAP", {"gpt-5": "my-gpt5"}),
+        patch("core.settings.settings.AZURE_OPENAI_DEPLOYMENT_MAP", {"gpt-6.1-terra": "my-terra"}),
     ):
         with pytest.raises(ValueError, match="No Azure deployment mapped"):
-            _get_model_uncached(AzureOpenAIModelName.AZURE_GPT_5_MINI)
+            _get_model_uncached(AzureOpenAIModelName.AZURE_GPT_6_LUNA)
 
 
 def test_get_model_fake():

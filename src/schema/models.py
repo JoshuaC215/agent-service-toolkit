@@ -27,8 +27,8 @@ class AzureOpenAIModelName(StrEnum):
     """https://learn.microsoft.com/en-us/azure/foundry/foundry-models/concepts/models-sold-directly-by-azure"""
 
     # Value minus the "azure-" prefix is the AZURE_OPENAI_DEPLOYMENT_MAP key; renaming breaks existing maps.
-    AZURE_GPT_5 = "azure-gpt-5"
-    AZURE_GPT_5_MINI = "azure-gpt-5-mini"
+    AZURE_GPT_6_LUNA = "azure-gpt-6-luna"
+    AZURE_GPT_61_TERRA = "azure-gpt-6.1-terra"
 
 
 class DeepseekModelName(StrEnum):

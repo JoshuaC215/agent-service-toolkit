@@ -128,7 +128,7 @@ product decision (e.g. adding a whole new pricing tier), not a freshness update.
   even when other AWS calls would work.
 - **Azure OpenAI** is the one genuinely heavier lift, because it's deployment-based
   and the catalog is coupled in more places than the enum:
-  - Each enum value minus its `azure-` prefix (e.g. `azure-gpt-5` → `gpt-5`) is a
+  - Each enum value minus its `azure-` prefix (e.g. `azure-gpt-6.1-terra` → `gpt-6.1-terra`) is a
     required key in `AZURE_OPENAI_DEPLOYMENT_MAP`; `settings.py` validates the map
     against the enum and `llm.py` resolves the deployment name through it. Bumping
     the enum means bumping the `.env.example` deployment-map sample and the Azure
