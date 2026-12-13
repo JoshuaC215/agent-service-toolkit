@@ -191,6 +191,9 @@ async def main() -> None:
             agent_list = [a.key for a in agent_client.info.agents]
             agent_idx = agent_list.index(agent_client.info.default_agent)
             # Sync the selection to the ?agent= URL param (dropped when it's the default).
+            # Session state already holds the value; a non-zero index would only add a warning.
+            if "agent" in st.session_state:
+                agent_idx = 0
             agent_client.agent = st.selectbox(
                 "Agent to use",
                 options=agent_list,
