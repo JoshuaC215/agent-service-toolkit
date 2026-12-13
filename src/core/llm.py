@@ -42,6 +42,10 @@ _MODEL_TABLE = (
 )
 
 
+# Bedrock reserves max_tokens against the TPM quota at request start, so not the 128k model max.
+BEDROCK_MAX_TOKENS = 8192
+
+
 class FakeToolModel(FakeListChatModel):
     def __init__(self, responses: list[str]):
         super().__init__(responses=responses)
@@ -87,11 +91,14 @@ def get_model(model_name: AllModelEnum, /) -> ModelT:
     if model_name in AzureOpenAIModelName:
         if not settings.AZURE_OPENAI_API_KEY or not settings.AZURE_OPENAI_ENDPOINT:
             raise ValueError("Azure OpenAI API key and endpoint must be configured")
+        deployment = settings.AZURE_OPENAI_DEPLOYMENT_MAP.get(api_model_name.removeprefix("azure-"))
+        if not deployment:
+            raise ValueError(f"No Azure deployment mapped for {api_model_name}")
 
         # GPT-5 generation is reasoning-based and rejects temperature (400); omit it.
         return AzureChatOpenAI(
             azure_endpoint=settings.AZURE_OPENAI_ENDPOINT,
-            deployment_name=api_model_name,
+            deployment_name=deployment,
             api_version=settings.AZURE_OPENAI_API_VERSION,
             streaming=True,
             timeout=60,
@@ -117,7 +124,8 @@ def get_model(model_name: AllModelEnum, /) -> ModelT:
             return ChatGroq(model=api_model_name, temperature=0.0)  # type: ignore[call-arg]
         return ChatGroq(model=api_model_name, temperature=0.5)  # type: ignore[call-arg]
     if model_name in AWSModelName:
-        return ChatBedrock(model=api_model_name)
+        # Unset, langchain-aws sends max_tokens=1024 for Anthropic models.
+        return ChatBedrock(model=api_model_name, max_tokens=BEDROCK_MAX_TOKENS)
     if model_name in OllamaModelName:
         if not settings.OLLAMA_MODEL:
             raise ValueError("Ollama model must be configured")
