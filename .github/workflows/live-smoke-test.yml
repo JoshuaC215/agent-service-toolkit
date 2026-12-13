@@ -2,11 +2,12 @@ name: Live smoke test
 
 # Weekly browser round-trip against the deployed Streamlit demo: loads the app,
 # sends one chat message, and verifies an assistant response streams back
-# (browser -> Streamlit websocket -> agent service -> LLM -> back). Runs an hour
-# before the Sunday maintenance run so that run has a fresh result to report.
+# (browser -> Streamlit websocket -> agent service -> LLM -> back). Runs Saturday,
+# a day ahead of the Sunday maintenance run: GitHub often starts scheduled runs
+# hours late, and an hour's lead wasn't enough for that run to see a fresh result.
 on:
   schedule:
-    - cron: "0 9 * * 0"
+    - cron: "17 10 * * 6"
   workflow_dispatch:
     inputs:
       url:
