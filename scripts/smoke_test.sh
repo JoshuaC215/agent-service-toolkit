@@ -42,7 +42,7 @@ export SMOKE_THREAD_ID
 
 # LangFuse's self-host compose is fetched from upstream at this pinned tag rather
 # than vendored into the repo. Bump this to move to a newer LangFuse.
-LANGFUSE_REF="v3.225.5"
+LANGFUSE_REF="v3.227.1"
 
 SERVICE_PID=""
 SERVICE_LOG=""
