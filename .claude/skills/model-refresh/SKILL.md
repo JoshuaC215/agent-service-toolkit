@@ -128,15 +128,16 @@ product decision (e.g. adding a whole new pricing tier), not a freshness update.
   even when other AWS calls would work.
 - **Azure OpenAI** is the one genuinely heavier lift, because it's deployment-based
   and the catalog is coupled in more places than the enum:
-  - `settings.py` `model_post_init` hardcodes a `required_models` set (currently
-    `{"gpt-4o", "gpt-4o-mini"}`) that it validates the `AZURE_OPENAI_DEPLOYMENT_MAP`
-    against — bumping the enum means bumping that set and the `.env.example`
-    deployment-map sample and the ~7 Azure cases in `tests/core/test_settings.py`.
-  - `llm.py` hardcodes `temperature=0.5` for the Azure path, but Azure's GPT-5-era
-    **reasoning** variants reject `temperature` (400). If you move Azure onto one,
-    omit `temperature` for those models.
+  - Each enum value minus its `azure-` prefix (e.g. `azure-gpt-5` → `gpt-5`) is a
+    required key in `AZURE_OPENAI_DEPLOYMENT_MAP`; `settings.py` validates the map
+    against the enum and `llm.py` resolves the deployment name through it. Bumping
+    the enum means bumping the `.env.example` deployment-map sample and the Azure
+    cases in `tests/core/test_settings.py` and `tests/core/test_llm.py`.
+  - Azure retires models on its own schedule, separate from OpenAI's API shutdowns —
+    check Azure's model-retirements page, not OpenAI's deprecations page. `llm.py`
+    omits `temperature` for Azure since the GPT-5+ reasoning models reject it (400).
   - Changing an Azure enum value is a **breaking change** to every user's
-    deployment map (they name deployments after these keys). Treat an Azure
+    deployment map (its keys come from these values). Treat an Azure
     generation bump as its own reviewed change, and flag the deployment-map break
     loudly — don't fold it silently into a routine refresh.
 
