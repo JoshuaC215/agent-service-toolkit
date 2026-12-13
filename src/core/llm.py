@@ -87,11 +87,14 @@ def get_model(model_name: AllModelEnum, /) -> ModelT:
     if model_name in AzureOpenAIModelName:
         if not settings.AZURE_OPENAI_API_KEY or not settings.AZURE_OPENAI_ENDPOINT:
             raise ValueError("Azure OpenAI API key and endpoint must be configured")
+        deployment = settings.AZURE_OPENAI_DEPLOYMENT_MAP.get(api_model_name.removeprefix("azure-"))
+        if not deployment:
+            raise ValueError(f"No Azure deployment mapped for {api_model_name}")
 
         # GPT-5 generation is reasoning-based and rejects temperature (400); omit it.
         return AzureChatOpenAI(
             azure_endpoint=settings.AZURE_OPENAI_ENDPOINT,
-            deployment_name=api_model_name,
+            deployment_name=deployment,
             api_version=settings.AZURE_OPENAI_API_VERSION,
             streaming=True,
             timeout=60,

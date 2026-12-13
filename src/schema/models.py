@@ -26,7 +26,7 @@ class OpenAIModelName(StrEnum):
 class AzureOpenAIModelName(StrEnum):
     """https://learn.microsoft.com/en-us/azure/foundry/foundry-models/concepts/models-sold-directly-by-azure"""
 
-    # Values double as Azure deployment names / required_models keys; renaming breaks existing deployment maps.
+    # Value minus the "azure-" prefix is the AZURE_OPENAI_DEPLOYMENT_MAP key; renaming breaks existing maps.
     AZURE_GPT_5 = "azure-gpt-5"
     AZURE_GPT_5_MINI = "azure-gpt-5-mini"
 
