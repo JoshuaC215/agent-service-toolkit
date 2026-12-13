@@ -76,8 +76,7 @@ async def acall_model(state: AgentState, config: RunnableConfig) -> AgentState:
     model_runnable = wrap_model(m)
     response = await model_runnable.ainvoke(state, config)
 
-    # A tool call needs two more steps (tools, then model). Checking < 3 stops the run
-    # cleanly for any recursion limit; < 2 raised GraphRecursionError on even limits.
+    # A tool call needs two more steps (tools, then model).
     if state["remaining_steps"] < 3 and response.tool_calls:
         return {
             "messages": [
