@@ -32,16 +32,14 @@ This session is only a **consumer**: do **not** run Playwright or open a WebSock
 here.
 
 - Look up the workflow's latest **completed** run by its file id, not by scanning
-  all runs: `mcp__github__actions_list` for workflow `live-smoke-test.yml`
-  (`status: completed`, newest first), or `gh run list --workflow live-smoke-test.yml`
-  if the check-in uses `gh`. Read the top run's `conclusion`, `html_url`, and
-  `created_at`.
+  all runs: `gh api 'repos/JoshuaC215/agent-service-toolkit/actions/workflows/live-smoke-test.yml/runs?status=completed&per_page=1'`
+  (newest first). Read the top run's `conclusion`, `html_url`, and `created_at`.
 - **Staleness / false-green guard:** the workflow fires the day before, so a
   healthy signal is a completed run **< 3 days old**. If the latest completed run
   is older than that, this week's schedule didn't fire — report "**no fresh
   signal** (last live smoke run was <date>; this week's run didn't fire)" and do **not** pass
   off the stale `conclusion` as current. Optionally kick a fresh run with
-  `mcp__github__actions_run_trigger` (`workflow_dispatch` on `live-smoke-test.yml`)
+  `gh api -X POST repos/JoshuaC215/agent-service-toolkit/actions/workflows/live-smoke-test.yml/dispatches -f ref=main`
   and read that instead — only if a bounded wait fits this run's 90-minute
   deadline; otherwise just flag the staleness.
 - On **failure**, grab the run's uploaded `smoke-live-app-failure` artifact (the
@@ -202,13 +200,13 @@ Use the **maintainer-response** skill (`.claude/skills/maintainer-response/`).
   skip items already resolved).
 - Collect: new issues, new PRs, new comments on open items, and replies to
   threads where the maintainer (JoshuaC215) was the last responder before the
-  window. (GitHub **Discussions are out of scope** — the GitHub MCP toolset has
-  no Discussions API, so this automation can't read them; don't claim to have
+  window. (GitHub **Discussions are out of scope** — they're GraphQL-only and
+  GraphQL is refused in this environment, so this automation can't read them; don't claim to have
   checked them and don't flag their absence as a gap.)
 - **Dependabot security-update PRs are triage items** — flag them prominently
   (they're security-relevant). Note: Dependabot *alerts* that haven't produced a
-  PR are invisible to this automation — the GitHub MCP toolset has no
-  Dependabot-alerts API, so alert visibility depends on the repo's "Dependabot
+  PR are invisible to this automation — the session's GitHub token gets a 403
+  on the Dependabot-alerts API, so alert visibility depends on the repo's "Dependabot
   security updates" setting being enabled (alerts then arrive as PRs).
 - **Cluster related items before drafting.** One feature request usually spawns
   several PRs, and multiple contributors often tackle the same problem separately.
