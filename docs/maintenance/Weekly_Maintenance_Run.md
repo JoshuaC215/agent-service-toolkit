@@ -24,10 +24,9 @@ the same either way, so it is defined once here.
 round-trip (browser → Streamlit websocket → agent service → LLM → back) is
 exercised by the scheduled **Live smoke test** workflow
 (`.github/workflows/live-smoke-test.yml`), which runs `scripts/smoke_live_app.py`
-on a GitHub-hosted runner, scheduled every Sunday at 09:00 UTC, because that
-runner has no WebSocket-egress restriction. GitHub routinely starts scheduled runs
-hours late (often after this run), so the latest result is usually last week's —
-the 8-day staleness guard below accounts for that. It runs on its own weekly
+on a GitHub-hosted runner, scheduled every Saturday at 10:17 UTC, because that
+runner has no WebSocket-egress restriction. It's a day ahead of this run because
+GitHub routinely starts scheduled runs hours late. It runs on its own weekly
 cron, independent of this parity gate, so a fresh result exists on off-weeks too.
 This session is only a **consumer**: do **not** run Playwright or open a WebSocket
 here.
@@ -37,10 +36,10 @@ here.
   (`status: completed`, newest first), or `gh run list --workflow live-smoke-test.yml`
   if the check-in uses `gh`. Read the top run's `conclusion`, `html_url`, and
   `created_at`.
-- **Staleness / false-green guard:** the workflow fires weekly, so a healthy
-  signal is a completed run **< 8 days old**. If the latest completed run is
-  older than that, the schedule didn't fire — report "**no fresh signal** (last
-  live smoke run was <date>, older than the weekly cadence)" and do **not** pass
+- **Staleness / false-green guard:** the workflow fires the day before, so a
+  healthy signal is a completed run **< 3 days old**. If the latest completed run
+  is older than that, this week's schedule didn't fire — report "**no fresh
+  signal** (last live smoke run was <date>; this week's run didn't fire)" and do **not** pass
   off the stale `conclusion` as current. Optionally kick a fresh run with
   `mcp__github__actions_run_trigger` (`workflow_dispatch` on `live-smoke-test.yml`)
   and read that instead — only if a bounded wait fits this run's 90-minute
