@@ -47,12 +47,15 @@ async def test_three_layer_supervisor_hierarchy_agent_with_fake_model():
     agent = workflow(FakeToolModel(responses)).compile(checkpointer=MemorySaver())
 
     with patch("service.service.get_agent", return_value=agent):
-        from service.service import message_generator
+        from service.service import _handle_input, message_generator
+
+        user_input = StreamInput(message="Add 2 and 3")
+        kwargs, run_id = await _handle_input(
+            user_input, agent, "langgraph-supervisor-hierarchy-agent"
+        )
 
         messages = []
-        async for chunk in message_generator(
-            StreamInput(message="Add 2 and 3"), agent_id="langgraph-supervisor-hierarchy-agent"
-        ):
+        async for chunk in message_generator(user_input, agent, kwargs, run_id):
             if chunk and chunk.strip() != "data: [DONE]":  # Skip [DONE] message
                 chat_message = json.loads(chunk.lstrip("data: "))["content"]
                 messages.append(ChatMessage.model_validate(chat_message))

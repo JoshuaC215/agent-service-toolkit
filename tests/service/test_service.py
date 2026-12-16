@@ -415,6 +415,20 @@ async def test_stream_no_tokens(test_client, mock_agent) -> None:
         assert messages[0]["content"]["type"] == "ai"
 
 
+@pytest.mark.parametrize(
+    ("extra", "status_code", "detail"),
+    [
+        ({"model": AnthropicModelName.SONNET_55}, 400, "not available"),
+        ({"agent_config": {"thread_id": "other-thread"}}, 422, "reserved keys"),
+    ],
+)
+def test_stream_rejects_invalid_input(test_client, mock_agent, extra, status_code, detail) -> None:
+    """Bad input gets an error status, like /invoke, instead of a 200 that breaks off."""
+    response = test_client.post("/stream", json={"message": "hi", **extra})
+    assert response.status_code == status_code
+    assert detail in response.json()["detail"]
+
+
 def test_stream_interrupt(test_client, mock_agent) -> None:
     QUESTION = "What is the weather in Tokyo?"
     INTERRUPT = "Confirm weather check"
