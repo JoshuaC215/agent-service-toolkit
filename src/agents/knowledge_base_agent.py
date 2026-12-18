@@ -155,7 +155,7 @@ async def acall_model(state: AgentState, config: RunnableConfig) -> AgentState:
 
 
 # Define the graph
-agent = StateGraph(AgentState)
+agent = StateGraph(AgentState)  # ty: ignore[invalid-argument-type]
 
 # Add nodes
 agent.add_node("retrieve_documents", retrieve_documents)

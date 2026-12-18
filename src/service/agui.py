@@ -20,7 +20,7 @@ from ag_ui_langgraph import LangGraphAgent
 from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import StreamingResponse
 from langchain_core.runnables import RunnableConfig
-from langfuse.langchain import CallbackHandler  # type: ignore[import-untyped]
+from langfuse.langchain import CallbackHandler
 
 from agents import DEFAULT_AGENT, AgentGraph, get_agent
 from core import settings
@@ -79,7 +79,11 @@ async def _event_stream(
     encoder: EventEncoder,
 ) -> AsyncGenerator[str, None]:
     # A new LangGraphAgent per request: it holds per-run state and is cheap to build.
-    agent = LangGraphAgent(name=agent_id, graph=graph, config=config)  # type: ignore[arg-type]
+    agent = LangGraphAgent(
+        name=agent_id,
+        graph=graph,  # ty: ignore[invalid-argument-type]
+        config=config,
+    )
     async for event in agent.run(input_data):
         # Don't forward RAW passthrough events. Standard AG-UI clients ignore them,
         # and they expose server-side internals - including fully rendered prompts

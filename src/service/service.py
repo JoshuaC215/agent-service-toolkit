@@ -20,9 +20,9 @@ from langchain_core.messages import (
     ToolMessage,
 )
 from langchain_core.runnables import RunnableConfig
-from langfuse import Langfuse  # type: ignore[import-untyped]
+from langfuse import Langfuse
 from langfuse.langchain import (
-    CallbackHandler,  # type: ignore[import-untyped]
+    CallbackHandler,
 )
 from langgraph.types import Command, Interrupt
 from langsmith import Client as LangsmithClient
@@ -85,10 +85,10 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
         # Initialize both checkpointer (for short-term memory) and store (for long-term memory)
         async with initialize_database() as saver, initialize_store() as store:
             # Set up both components
-            if hasattr(saver, "setup"):  # ignore: union-attr
-                await saver.setup()
+            if hasattr(saver, "setup"):
+                await saver.setup()  # ty: ignore[not-callable]
             # Only setup store for Postgres as InMemoryStore doesn't need setup
-            if hasattr(store, "setup"):  # ignore: union-attr
+            if hasattr(store, "setup"):
                 await store.setup()
 
             if not settings.AUTH_SECRET:
@@ -219,7 +219,7 @@ async def invoke(user_input: UserInput, agent_id: str = DEFAULT_AGENT) -> ChatMe
     kwargs, run_id = await _handle_input(user_input, agent, agent_id)
 
     try:
-        response_events: list[tuple[str, Any]] = await agent.ainvoke(**kwargs, stream_mode=["updates", "values"])  # type: ignore # fmt: skip
+        response_events: list[tuple[str, Any]] = await agent.ainvoke(**kwargs, stream_mode=["updates", "values"])  # ty: ignore[no-matching-overload]  # fmt: skip
         response_type, response = response_events[-1]
         # A run that stops on an interrupt reports it on the final event of either stream
         # mode, so check for the interrupt before falling back to the last message.
@@ -254,7 +254,7 @@ async def message_generator(
 
     try:
         # Process streamed events from the graph and yield messages over the SSE stream.
-        async for stream_event in agent.astream(  # type: ignore[no-matching-overload]
+        async for stream_event in agent.astream(
             **kwargs, stream_mode=["updates", "messages", "custom"], subgraphs=True
         ):
             if not isinstance(stream_event, tuple):

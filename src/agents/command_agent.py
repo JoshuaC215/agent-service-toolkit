@@ -27,7 +27,7 @@ def node_a(state: AgentState) -> Command[Literal["node_b", "node_c"]]:
         goto = "node_c"
 
     # note how Command allows you to BOTH update the graph state AND route to the next node
-    return Command(
+    return Command(  # ty: ignore[invalid-explicit-return]
         # this is the state update
         update={"messages": [AIMessage(content=f"Hello {value}")]},
         # this is a replacement for an edge
@@ -45,7 +45,7 @@ def node_c(state: AgentState):
     return {"messages": [AIMessage(content="Hello C")]}
 
 
-builder = StateGraph(AgentState)
+builder = StateGraph(AgentState)  # ty: ignore[invalid-argument-type]
 builder.add_edge(START, "node_a")
 builder.add_node(node_a)
 builder.add_node(node_b)

@@ -65,7 +65,7 @@ def wrap_model(model: BaseChatModel) -> RunnableSerializable[AgentState, AIMessa
         ),
         name="StateModifier",
     )
-    return preprocessor | bound_model  # type: ignore[return-value]
+    return preprocessor | bound_model
 
 
 def format_safety_message(safety: SafeguardOutput) -> AIMessage:
@@ -106,7 +106,7 @@ async def block_unsafe_content(state: AgentState, config: RunnableConfig) -> Age
 
 
 # Define the graph
-agent = StateGraph(AgentState)
+agent = StateGraph(AgentState)  # ty: ignore[invalid-argument-type]
 agent.add_node("model", acall_model)
 agent.add_node("tools", ToolNode(tools))
 agent.add_node("guard_input", safeguard_input)
