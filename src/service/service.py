@@ -4,7 +4,7 @@ import logging
 import warnings
 from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
-from typing import Annotated, Any
+from typing import Annotated, Any, TypedDict
 from uuid import UUID, uuid4
 
 from fastapi import APIRouter, Depends, FastAPI, HTTPException, status
@@ -24,6 +24,7 @@ from langfuse import Langfuse
 from langfuse.langchain import (
     CallbackHandler,
 )
+from langgraph.checkpoint.mongodb import MongoDBSaver
 from langgraph.types import Command, Interrupt
 from langsmith import Client as LangsmithClient
 from langsmith import uuid7
@@ -85,8 +86,9 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
         # Initialize both checkpointer (for short-term memory) and store (for long-term memory)
         async with initialize_database() as saver, initialize_store() as store:
             # Set up both components
-            if hasattr(saver, "setup"):
-                await saver.setup()  # ty: ignore[not-callable]
+            # MongoDBSaver has no setup(); the other checkpointers need it.
+            if not isinstance(saver, MongoDBSaver):
+                await saver.setup()
             # Only setup store for Postgres as InMemoryStore doesn't need setup
             if hasattr(store, "setup"):
                 await store.setup()
@@ -136,9 +138,14 @@ async def info() -> ServiceMetadata:
     )
 
 
+class AgentInvocation(TypedDict):
+    input: Command | dict[str, Any]
+    config: RunnableConfig
+
+
 async def _handle_input(
     user_input: UserInput, agent: AgentGraph, agent_id: str
-) -> tuple[dict[str, Any], UUID]:
+) -> tuple[AgentInvocation, UUID]:
     """
     Parse user input and handle any required interrupt resumption.
     Returns kwargs for agent invocation and the run_id.
@@ -191,12 +198,7 @@ async def _handle_input(
     else:
         input = {"messages": [HumanMessage(content=user_input.message)]}
 
-    kwargs = {
-        "input": input,
-        "config": config,
-    }
-
-    return kwargs, run_id
+    return AgentInvocation(input=input, config=config), run_id
 
 
 @router.post("/{agent_id}/invoke", operation_id="invoke_with_agent_id")
@@ -219,7 +221,11 @@ async def invoke(user_input: UserInput, agent_id: str = DEFAULT_AGENT) -> ChatMe
     kwargs, run_id = await _handle_input(user_input, agent, agent_id)
 
     try:
-        response_events: list[tuple[str, Any]] = await agent.ainvoke(**kwargs, stream_mode=["updates", "values"])  # ty: ignore[no-matching-overload]  # fmt: skip
+        # LangGraph annotates ainvoke's stream_mode as a single mode, but it accepts a list.
+        response_events: list[tuple[str, Any]] = await agent.ainvoke(
+            **kwargs,
+            stream_mode=["updates", "values"],  # ty: ignore[invalid-argument-type]
+        )
         response_type, response = response_events[-1]
         # A run that stops on an interrupt reports it on the final event of either stream
         # mode, so check for the interrupt before falling back to the last message.

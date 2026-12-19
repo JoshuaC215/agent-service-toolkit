@@ -28,7 +28,6 @@ dependencies = [
     "langchain-anthropic ~=1.7.13",
     "langchain-aws ~=1.10.0",
     "langchain-google-genai ~=4.4.2",
-    "langchain-google-vertexai>=3.3.0",
     "langchain-groq ~=1.2.1",
     "langchain-ollama ~=1.2.0",
     "langchain-openai ~=1.8.5",

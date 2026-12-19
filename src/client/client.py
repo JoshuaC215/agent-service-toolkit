@@ -59,7 +59,7 @@ class AgentClient:
             headers["Authorization"] = f"Bearer {self.auth_secret}"
         return headers
 
-    def retrieve_info(self) -> None:
+    def retrieve_info(self) -> ServiceMetadata:
         try:
             response = httpx.get(
                 f"{self.base_url}/info",
@@ -73,12 +73,12 @@ class AgentClient:
         self.info = ServiceMetadata.model_validate(response.json())
         if not self.agent or self.agent not in [a.key for a in self.info.agents]:
             self.agent = self.info.default_agent
+        return self.info
 
     def update_agent(self, agent: str, verify: bool = True) -> None:
         if verify:
-            if not self.info:
-                self.retrieve_info()
-            agent_keys = [a.key for a in self.info.agents]  # ty: ignore[missing-union-attribute]
+            info = self.info or self.retrieve_info()
+            agent_keys = [a.key for a in info.agents]
             if agent not in agent_keys:
                 raise AgentClientError(
                     f"Agent {agent} not found in available agents: {', '.join(agent_keys)}"

@@ -42,11 +42,11 @@ and release notes.
 - **LLM SDK bumps chain**: `langchain-<provider>` pulls a newer provider SDK
   which drags its own floors (e.g. `openai` → `jiter`). Expect to move the
   whole chain together.
-- **Provider adapters can cap shared libs** (e.g. `langchain-google-vertexai`
-  capping `pyarrow`) — a floor that won't move is usually one of these.
-- **`langchain-google-genai` ⇄ `langchain-google-vertexai` share `google-genai`.**
-  genai 4.5+ needs `google-genai>=3.3`, while vertexai's `google-cloud-aiplatform`
-  caps `google-genai<3`; genai stays on 4.4.x until aiplatform lifts the cap.
+- **Provider adapters can cap shared libs** — a floor that won't move is
+  usually one of these.
+- **Vertex AI runs through `langchain-google-genai`** (`vertexai=True`);
+  `langchain-google-vertexai` was dropped, which also removed its
+  `google-cloud-aiplatform` cap of `google-genai<3` that held genai on 4.4.x.
 - **Adapter majors can change real-API behavior** (transports, structured
   output defaults) that the fake-model e2e can't exercise — check those paths
   with a real provider key before trusting the bump in production.

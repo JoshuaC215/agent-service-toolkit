@@ -1,10 +1,10 @@
 from functools import cache
 
+import google.auth
 from langchain_anthropic import ChatAnthropic
 from langchain_aws import ChatBedrock
 from langchain_core.language_models.fake_chat_models import FakeListChatModel
 from langchain_google_genai import ChatGoogleGenerativeAI
-from langchain_google_vertexai import ChatVertexAI
 from langchain_groq import ChatGroq
 from langchain_ollama import ChatOllama
 from langchain_openai import AzureChatOpenAI, ChatOpenAI
@@ -59,7 +59,6 @@ type ModelT = (
     | ChatOpenAI
     | ChatAnthropic
     | ChatGoogleGenerativeAI
-    | ChatVertexAI
     | ChatGroq
     | ChatBedrock
     | ChatOllama
@@ -118,7 +117,19 @@ def get_model(model_name: AllModelEnum, /) -> ModelT:
     if model_name in GoogleModelName:
         return ChatGoogleGenerativeAI(model=api_model_name, temperature=0.5, streaming=True)
     if model_name in VertexAIModelName:
-        return ChatVertexAI(model=api_model_name, temperature=0.5, streaming=True)
+        # Explicit credentials stop a GOOGLE_API_KEY set for the Gemini API from
+        # switching the Vertex client into API-key "express mode".
+        credentials, project = google.auth.default(
+            scopes=["https://www.googleapis.com/auth/cloud-platform"]
+        )
+        return ChatGoogleGenerativeAI(
+            model=api_model_name,
+            temperature=0.5,
+            streaming=True,
+            vertexai=True,
+            credentials=credentials,
+            project=project,
+        )
     if model_name in GroqModelName:
         if model_name == GroqModelName.GPT_OSS_SAFEGUARD_20B:
             return ChatGroq(model=api_model_name, temperature=0.0)

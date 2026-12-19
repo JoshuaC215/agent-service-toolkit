@@ -4,10 +4,12 @@ import os
 from unittest.mock import MagicMock, patch
 
 import pytest
+from google.auth.credentials import AnonymousCredentials
 from langchain_anthropic import ChatAnthropic
 from langchain_aws import ChatBedrock
 from langchain_core.language_models.fake_chat_models import FakeListChatModel
 from langchain_core.messages import HumanMessage
+from langchain_google_genai import ChatGoogleGenerativeAI
 from langchain_groq import ChatGroq
 from langchain_ollama import ChatOllama
 from langchain_openai import AzureChatOpenAI, ChatOpenAI
@@ -23,6 +25,7 @@ from schema.models import (
     OllamaModelName,
     OpenAIModelName,
     OpenRouterModelName,
+    VertexAIModelName,
 )
 
 
@@ -42,6 +45,21 @@ def test_get_model_anthropic_omits_temperature(name):
         assert model.model == name.value
         assert model.temperature is None
         assert model.streaming is True
+
+
+def test_get_model_vertexai_ignores_gemini_api_key():
+    credentials = AnonymousCredentials()
+    with (
+        patch.dict(os.environ, {"GOOGLE_API_KEY": "gemini_key"}),
+        patch("core.llm.google.auth.default", return_value=(credentials, "test-project")),
+    ):
+        model = get_model(VertexAIModelName.GEMINI_38_FLASH)
+    assert isinstance(model, ChatGoogleGenerativeAI)
+    assert model.model == "gemini-3.8-flash"
+    api_client = model.client._api_client
+    assert api_client.vertexai is True
+    assert api_client.project == "test-project"
+    assert api_client.api_key is None
 
 
 def test_get_model_groq():
