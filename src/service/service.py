@@ -248,16 +248,13 @@ async def invoke(user_input: UserInput, agent_id: str = DEFAULT_AGENT) -> ChatMe
 
 
 async def message_generator(
-    user_input: StreamInput, agent_id: str = DEFAULT_AGENT
+    user_input: StreamInput, agent: AgentGraph, kwargs: AgentInvocation, run_id: UUID
 ) -> AsyncGenerator[str, None]:
     """
     Generate a stream of messages from the agent.
 
     This is the workhorse method for the /stream endpoint.
     """
-    agent: AgentGraph = get_agent(agent_id)
-    kwargs, run_id = await _handle_input(user_input, agent, agent_id)
-
     try:
         # Process streamed events from the graph and yield messages over the SSE stream.
         async for stream_event in agent.astream(
@@ -399,8 +396,11 @@ async def stream(user_input: StreamInput, agent_id: str = DEFAULT_AGENT) -> Stre
 
     Set `stream_tokens=false` to return intermediate messages but not token-by-token.
     """
+    agent: AgentGraph = get_agent(agent_id)
+    # Must run before the response starts: the generator only runs after the 200 is sent.
+    kwargs, run_id = await _handle_input(user_input, agent, agent_id)
     return StreamingResponse(
-        message_generator(user_input, agent_id),
+        message_generator(user_input, agent, kwargs, run_id),
         media_type="text/event-stream",
     )
 
