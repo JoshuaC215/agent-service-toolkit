@@ -218,7 +218,7 @@ async def generate_response(state: AgentState, config: RunnableConfig) -> AgentS
 
 
 # Define the graph
-agent = StateGraph(AgentState)
+agent = StateGraph(AgentState)  # ty: ignore[invalid-argument-type]
 agent.add_node("background", background)
 agent.add_node("determine_birthdate", determine_birthdate)
 agent.add_node("generate_response", generate_response)

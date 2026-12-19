@@ -59,7 +59,7 @@ class AgentClient:
             headers["Authorization"] = f"Bearer {self.auth_secret}"
         return headers
 
-    def retrieve_info(self) -> None:
+    def retrieve_info(self) -> ServiceMetadata:
         try:
             response = httpx.get(
                 f"{self.base_url}/info",
@@ -73,12 +73,12 @@ class AgentClient:
         self.info = ServiceMetadata.model_validate(response.json())
         if not self.agent or self.agent not in [a.key for a in self.info.agents]:
             self.agent = self.info.default_agent
+        return self.info
 
     def update_agent(self, agent: str, verify: bool = True) -> None:
         if verify:
-            if not self.info:
-                self.retrieve_info()
-            agent_keys = [a.key for a in self.info.agents]  # type: ignore[union-attr]
+            info = self.info or self.retrieve_info()
+            agent_keys = [a.key for a in info.agents]
             if agent not in agent_keys:
                 raise AgentClientError(
                     f"Agent {agent} not found in available agents: {', '.join(agent_keys)}"
@@ -112,7 +112,7 @@ class AgentClient:
         if thread_id:
             request.thread_id = thread_id
         if model:
-            request.model = model  # type: ignore[assignment]
+            request.model = model  # ty: ignore[invalid-assignment]
         if agent_config:
             request.agent_config = agent_config
         if user_id:
@@ -158,7 +158,7 @@ class AgentClient:
         if thread_id:
             request.thread_id = thread_id
         if model:
-            request.model = model  # type: ignore[assignment]
+            request.model = model  # ty: ignore[invalid-assignment]
         if agent_config:
             request.agent_config = agent_config
         if user_id:
@@ -237,7 +237,7 @@ class AgentClient:
         if user_id:
             request.user_id = user_id
         if model:
-            request.model = model  # type: ignore[assignment]
+            request.model = model  # ty: ignore[invalid-assignment]
         if agent_config:
             request.agent_config = agent_config
         try:
@@ -292,7 +292,7 @@ class AgentClient:
         if thread_id:
             request.thread_id = thread_id
         if model:
-            request.model = model  # type: ignore[assignment]
+            request.model = model  # ty: ignore[invalid-assignment]
         if agent_config:
             request.agent_config = agent_config
         if user_id:

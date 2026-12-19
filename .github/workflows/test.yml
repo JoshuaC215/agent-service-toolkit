@@ -37,9 +37,9 @@ jobs:
         uv run ruff format --check
         uv run ruff check --output-format github
 
-    - name: Type check with pyrefly
+    - name: Type check with ty
       run: |
-        uv run pyrefly check
+        uv run ty check --output-format github
 
     - name: Test with pytest
       run: |
