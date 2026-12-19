@@ -81,6 +81,8 @@ async def _event_stream(
     # A new LangGraphAgent per request: it holds per-run state and is cheap to build.
     agent = LangGraphAgent(
         name=agent_id,
+        # Annotated as CompiledStateGraph, but only uses the Pregel API, so
+        # functional @entrypoint agents work too.
         graph=graph,  # ty: ignore[invalid-argument-type]
         config=config,
     )

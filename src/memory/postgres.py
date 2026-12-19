@@ -3,12 +3,18 @@ from contextlib import asynccontextmanager
 
 from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver
 from langgraph.store.postgres import AsyncPostgresStore
-from psycopg.rows import dict_row
+from psycopg import AsyncConnection
+from psycopg.rows import DictRow, dict_row
 from psycopg_pool import AsyncConnectionPool
 
 from core.settings import settings
 
 logger = logging.getLogger(__name__)
+
+# LangGraph's postgres saver/store only accept dict_row connections; the typed
+# pool lets the type checker see that.
+DictRowConnection = AsyncConnection[DictRow]
+DictRowPool = AsyncConnectionPool[DictRowConnection]
 
 
 def validate_postgres_config() -> None:
@@ -55,7 +61,7 @@ async def get_postgres_saver():
     validate_postgres_config()
     application_name = settings.POSTGRES_APPLICATION_NAME + "-" + "saver"
 
-    async with AsyncConnectionPool(
+    async with DictRowPool(
         get_postgres_connection_string(),
         min_size=settings.POSTGRES_MIN_CONNECTIONS_PER_POOL,
         max_size=settings.POSTGRES_MAX_CONNECTIONS_PER_POOL,
@@ -63,10 +69,11 @@ async def get_postgres_saver():
         # Application_name is passed so you can identify the connection in your Postgres database connection manager.
         kwargs={"autocommit": True, "row_factory": dict_row, "application_name": application_name},
         # makes sure that the connection is still valid before using it
-        check=AsyncConnectionPool.check_connection,
+        check=DictRowPool.check_connection,
+        connection_class=DictRowConnection,
     ) as pool:
         try:
-            checkpointer = AsyncPostgresSaver(pool)  # ty: ignore[invalid-argument-type]
+            checkpointer = AsyncPostgresSaver(pool)
             await checkpointer.setup()
             yield checkpointer
         finally:
@@ -84,7 +91,7 @@ async def get_postgres_store():
     validate_postgres_config()
     application_name = settings.POSTGRES_APPLICATION_NAME + "-" + "store"
 
-    async with AsyncConnectionPool(
+    async with DictRowPool(
         get_postgres_connection_string(),
         min_size=settings.POSTGRES_MIN_CONNECTIONS_PER_POOL,
         max_size=settings.POSTGRES_MAX_CONNECTIONS_PER_POOL,
@@ -92,10 +99,11 @@ async def get_postgres_store():
         # Application_name is passed so you can identify the connection in your Postgres database connection manager.
         kwargs={"autocommit": True, "row_factory": dict_row, "application_name": application_name},
         # makes sure that the connection is still valid before using it
-        check=AsyncConnectionPool.check_connection,
+        check=DictRowPool.check_connection,
+        connection_class=DictRowConnection,
     ) as pool:
         try:
-            store = AsyncPostgresStore(pool)  # ty: ignore[invalid-argument-type]
+            store = AsyncPostgresStore(pool)
             await store.setup()
             yield store
         finally:
