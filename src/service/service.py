@@ -248,7 +248,7 @@ async def invoke(user_input: UserInput, agent_id: str = DEFAULT_AGENT) -> ChatMe
 
 
 async def message_generator(
-    user_input: StreamInput, agent: AgentGraph, kwargs: dict[str, Any], run_id: UUID
+    user_input: StreamInput, agent: AgentGraph, kwargs: AgentInvocation, run_id: UUID
 ) -> AsyncGenerator[str, None]:
     """
     Generate a stream of messages from the agent.
