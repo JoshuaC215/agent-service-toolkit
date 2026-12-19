@@ -1,3 +1,4 @@
+import os
 from enum import StrEnum
 from json import loads
 from typing import Annotated, Any
@@ -65,7 +66,7 @@ def check_str_is_http(x: str) -> str:
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
-        env_file=find_dotenv(),
+        env_file=None if os.getenv("IGNORE_DOTENV") else find_dotenv(),
         env_file_encoding="utf-8",
         env_ignore_empty=True,
         extra="ignore",
