@@ -95,8 +95,8 @@ class Settings(BaseSettings):
     OPENROUTER_API_KEY: SecretStr | None = None
 
     # If DEFAULT_MODEL is None, it will be set in model_post_init
-    DEFAULT_MODEL: AllModelEnum | None = None  # type: ignore[assignment]
-    AVAILABLE_MODELS: set[AllModelEnum] = set()  # type: ignore[assignment]
+    DEFAULT_MODEL: AllModelEnum | None = None
+    AVAILABLE_MODELS: set[AllModelEnum] = set()
 
     # Set openai compatible api, mainly used for proof of concept
     COMPATIBLE_MODEL: str | None = None
@@ -252,7 +252,7 @@ class Settings(BaseSettings):
                 case _:
                     raise ValueError(f"Unknown provider: {provider}")
 
-    @computed_field  # type: ignore[prop-decorator]
+    @computed_field
     @property
     def BASE_URL(self) -> str:
         return f"http://{self.HOST}:{self.PORT}"

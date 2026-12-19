@@ -78,7 +78,7 @@ class AgentClient:
         if verify:
             if not self.info:
                 self.retrieve_info()
-            agent_keys = [a.key for a in self.info.agents]  # type: ignore[union-attr]
+            agent_keys = [a.key for a in self.info.agents]  # ty: ignore[missing-union-attribute]
             if agent not in agent_keys:
                 raise AgentClientError(
                     f"Agent {agent} not found in available agents: {', '.join(agent_keys)}"
@@ -112,7 +112,7 @@ class AgentClient:
         if thread_id:
             request.thread_id = thread_id
         if model:
-            request.model = model  # type: ignore[assignment]
+            request.model = model  # ty: ignore[invalid-assignment]
         if agent_config:
             request.agent_config = agent_config
         if user_id:
@@ -158,7 +158,7 @@ class AgentClient:
         if thread_id:
             request.thread_id = thread_id
         if model:
-            request.model = model  # type: ignore[assignment]
+            request.model = model  # ty: ignore[invalid-assignment]
         if agent_config:
             request.agent_config = agent_config
         if user_id:
@@ -237,7 +237,7 @@ class AgentClient:
         if user_id:
             request.user_id = user_id
         if model:
-            request.model = model  # type: ignore[assignment]
+            request.model = model  # ty: ignore[invalid-assignment]
         if agent_config:
             request.agent_config = agent_config
         try:
@@ -292,7 +292,7 @@ class AgentClient:
         if thread_id:
             request.thread_id = thread_id
         if model:
-            request.model = model  # type: ignore[assignment]
+            request.model = model  # ty: ignore[invalid-assignment]
         if agent_config:
             request.agent_config = agent_config
         if user_id:

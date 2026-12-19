@@ -22,7 +22,7 @@ def wrap_model(model: BaseChatModel) -> RunnableSerializable[AgentState, AIMessa
         lambda state: state["messages"],
         name="StateModifier",
     )
-    return preprocessor | model  # type: ignore[return-value]
+    return preprocessor | model
 
 
 async def acall_model(state: AgentState, config: RunnableConfig) -> AgentState:
@@ -51,7 +51,7 @@ async def bg_task(state: AgentState, writer: StreamWriter) -> AgentState:
 
 
 # Define the graph
-agent = StateGraph(AgentState)
+agent = StateGraph(AgentState)  # ty: ignore[invalid-argument-type]
 agent.add_node("model", acall_model)
 agent.add_node("bg_task", bg_task)
 agent.set_entry_point("bg_task")

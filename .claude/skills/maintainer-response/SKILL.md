@@ -124,13 +124,13 @@ different concrete ask — and cross-link those drafts so the relationship is vi
 
 ## The lint/CI ask (use verbatim when a PR needs cleanup)
 
-CI runs ruff format check, ruff check, pyrefly, and pytest (+docker) on every PR to `main`
+CI runs ruff format check, ruff check, ty, and pytest (+docker) on every PR to `main`
 (`.github/workflows/test.yml`). When a contributor's PR is failing or unformatted:
 
 ```sh
 uv run ruff format
 uv run ruff check --output-format github
-uv run pyrefly check
+uv run ty check
 ```
 
 Ask them to run these and push the fixes. For test expectations, point to `tests/` and

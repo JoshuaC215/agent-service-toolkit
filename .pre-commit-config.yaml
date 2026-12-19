@@ -13,9 +13,9 @@ repos:
     - id: ruff-format
 - repo: local
   hooks:
-    - id: pyrefly
-      name: pyrefly
-      entry: uv run pyrefly check
+    - id: ty
+      name: ty
+      entry: uv run ty check
       language: system
       types: [ python ]
       pass_filenames: false

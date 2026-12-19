@@ -121,8 +121,8 @@ def get_model(model_name: AllModelEnum, /) -> ModelT:
         return ChatVertexAI(model=api_model_name, temperature=0.5, streaming=True)
     if model_name in GroqModelName:
         if model_name == GroqModelName.GPT_OSS_SAFEGUARD_20B:
-            return ChatGroq(model=api_model_name, temperature=0.0)  # type: ignore[call-arg]
-        return ChatGroq(model=api_model_name, temperature=0.5)  # type: ignore[call-arg]
+            return ChatGroq(model=api_model_name, temperature=0.0)
+        return ChatGroq(model=api_model_name, temperature=0.5)
     if model_name in AWSModelName:
         # Unset, langchain-aws sends max_tokens=1024 for Anthropic models.
         return ChatBedrock(model=api_model_name, max_tokens=BEDROCK_MAX_TOKENS)

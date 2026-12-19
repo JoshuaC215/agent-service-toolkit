@@ -78,7 +78,7 @@ dev = [
     "pytest-env",
     "pytest-asyncio",
     "ruff ~=0.15.21",
-    "pyrefly ~=1.5.0",
+    "ty ~=1.1.0",
     "pymarkdownlnt",
 ]
 
@@ -117,13 +117,9 @@ plugins.md041.enabled = false
 # Allow repeated heading text as long as it's not adjacent siblings.
 plugins.md024.siblings_only = true
 
-[tool.pyrefly]
-project-includes = ["src"]
-project-excludes = ["src/streamlit_app.py"]
-preset = "default"
+[tool.ty.src]
+include = ["src"]
+exclude = ["src/streamlit_app.py"]
 
-[tool.pyrefly.errors]
-# LangGraph's StateGraph(state_schema) generic bound rejects MessagesState
-# subclasses, so this fires on every agent's StateGraph(AgentState). It's a gap
-# in LangGraph's typing, not a real error, so disable it project-wide.
-bad-specialization = false
+[tool.ty.terminal]
+error-on-warning = false
