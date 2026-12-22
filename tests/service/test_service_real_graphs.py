@@ -16,12 +16,15 @@ import httpx
 import pytest
 import pytest_asyncio
 from langchain_core.language_models.fake_chat_models import GenericFakeChatModel
-from langchain_core.messages import AIMessage
+from langchain_core.messages import AIMessage, HumanMessage
+from langchain_core.runnables import RunnableLambda
 from langgraph.checkpoint.memory import MemorySaver
 from langgraph.checkpoint.sqlite.aio import AsyncSqliteSaver
 from langgraph.graph import END, MessagesState, StateGraph
+from langgraph.store.memory import InMemoryStore
 from langgraph.types import StreamWriter, interrupt
 
+import agents.interrupt_agent as interrupt_agent
 import agents.rag_assistant as rag_assistant
 import agents.research_assistant as research_assistant
 from agents.utils import CustomData
@@ -133,6 +136,65 @@ async def history_of(client: httpx.AsyncClient, path: str, thread_id: str) -> li
     response = await client.post(path, json={"thread_id": thread_id})
     assert response.status_code == 200
     return [(m["type"], m["content"]) for m in response.json()["messages"]]
+
+
+def test_interrupt_agent_preserves_prior_answers_in_old_checkpoints():
+    messages = [
+        HumanMessage(content="My birthday is in March"),
+        AIMessage(content=""),
+        AIMessage(content="What day?"),
+        HumanMessage(content="The fifth"),
+        AIMessage(content="The zodiac has ancient origins."),
+    ]
+    conversation = interrupt_agent._conversation({"messages": messages})
+    assert [m.content for m in conversation] == [
+        "My birthday is in March",
+        "What day?",
+        "The fifth",
+    ]
+    assert len(messages) == 5
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("background", ["", "The zodiac has ancient origins."])
+async def test_interrupt_agent_keeps_background_out_of_model_input(checkpointer, background):
+    question = "I was born on 5 March 1990. What is my star sign?"
+    calls = []
+    replies = iter(
+        [
+            AIMessage(content=background),
+            interrupt_agent.BirthdateExtraction(birthdate="1990-03-05", reasoning="Given"),
+            AIMessage(content="Pisces"),
+        ]
+    )
+
+    def respond(messages):
+        calls.append(messages)
+        return next(replies)
+
+    class Model(RunnableLambda):
+        def with_structured_output(self, schema):
+            return self
+
+    graph = interrupt_agent.agent.compile(checkpointer=checkpointer, store=InMemoryStore())
+    with patch.object(interrupt_agent, "get_model", return_value=Model(respond)):
+        async with client_for({"interrupt-agent": graph}) as client:
+            response = await client.post(
+                "/interrupt-agent/invoke", json={"message": question, "thread_id": "t"}
+            )
+            assert response.status_code == 200
+            assert response.json()["content"] == "Pisces"
+            if background:
+                assert ("ai", background) in await history_of(
+                    client, "/interrupt-agent/history", "t"
+                )
+
+    assert len(calls) == 3
+    for messages in calls:
+        assert len(messages) == 2
+        assert isinstance(messages[-1], HumanMessage)
+        assert messages[-1].content == question
+    assert question in calls[-1][0].content
 
 
 @pytest.mark.asyncio
