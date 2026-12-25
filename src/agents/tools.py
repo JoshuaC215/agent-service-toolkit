@@ -5,6 +5,15 @@ import numexpr
 from langchain_core.tools import BaseTool, tool
 from langchain_openai import OpenAIEmbeddings
 
+from agents.claude_mem_tools import (
+    claude_mem_get_observations,
+    claude_mem_recall,
+    claude_mem_save,
+    claude_mem_timeline,
+    get_claude_mem_mcp_connection,
+    get_claude_mem_tools,
+)
+
 
 def calculator_func(expression: str) -> str:
     """Calculates a math expression using numexpr.
@@ -84,3 +93,14 @@ def database_search_func(query: str) -> str:
 
 database_search: BaseTool = tool(database_search_func)
 database_search.name = "Database_Search"  # Update name with the purpose of your database
+
+__all__ = [
+    "calculator",
+    "claude_mem_get_observations",
+    "claude_mem_recall",
+    "claude_mem_save",
+    "claude_mem_timeline",
+    "database_search",
+    "get_claude_mem_mcp_connection",
+    "get_claude_mem_tools",
+]
