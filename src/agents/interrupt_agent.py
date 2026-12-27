@@ -4,7 +4,7 @@ from typing import Any
 
 from langchain_core.language_models.base import LanguageModelInput
 from langchain_core.language_models.chat_models import BaseChatModel
-from langchain_core.messages import AIMessage, BaseMessage, HumanMessage
+from langchain_core.messages import AIMessage, AnyMessage, BaseMessage, HumanMessage
 from langchain_core.prompts import SystemMessagePromptTemplate
 from langchain_core.runnables import Runnable, RunnableConfig, RunnableLambda, RunnableSerializable
 from langgraph.graph import END, MessagesState, StateGraph
@@ -27,11 +27,24 @@ class AgentState(MessagesState, total=False):
     birthdate: datetime | None
 
 
+def _conversation(state: AgentState) -> list[AnyMessage]:
+    # The background update belongs in the stream and history only.
+    messages = [
+        message
+        for message in state["messages"]
+        if not isinstance(message, AIMessage) or (message.name != "background" and message.text)
+    ]
+    # Older checkpoints can end in an unmarked background reply.
+    while messages and isinstance(messages[-1], AIMessage):
+        messages.pop()
+    return messages
+
+
 def wrap_model(
     model: BaseChatModel | Runnable[LanguageModelInput, Any], system_prompt: BaseMessage
 ) -> RunnableSerializable[AgentState, Any]:
     preprocessor = RunnableLambda(
-        lambda state: [system_prompt] + state["messages"],
+        lambda state: [system_prompt] + _conversation(state),
         name="StateModifier",
     )
     return preprocessor | model
@@ -51,7 +64,7 @@ async def background(state: AgentState, config: RunnableConfig) -> AgentState:
     model_runnable = wrap_model(m, background_prompt.format())
     response = await model_runnable.ainvoke(state, config)
 
-    return {"messages": [AIMessage(content=response.content)]}
+    return {"messages": [AIMessage(content=response.content, name="background")]}
 
 
 birthdate_extraction_prompt = SystemMessagePromptTemplate.from_template("""
@@ -190,8 +203,9 @@ Otherwise, respond conversationally based on their message.
 async def generate_response(state: AgentState, config: RunnableConfig) -> AgentState:
     """Generates the final response based on the user's query and the available birthdate."""
     birthdate = state.get("birthdate")
-    if state.get("messages") and isinstance(state["messages"][-1], HumanMessage):
-        last_user_message = state["messages"][-1].content
+    messages = _conversation(state)
+    if messages and isinstance(messages[-1], HumanMessage):
+        last_user_message = messages[-1].content
     else:
         last_user_message = ""
 
