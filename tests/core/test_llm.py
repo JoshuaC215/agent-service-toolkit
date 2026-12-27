@@ -47,6 +47,14 @@ def test_get_model_anthropic_omits_temperature(name):
         assert model.streaming is True
 
 
+@pytest.mark.parametrize("name", list(AnthropicModelName))
+def test_get_model_anthropic_drops_thinking_from_other_agents(name):
+    with patch.dict(os.environ, {"ANTHROPIC_API_KEY": "test_key"}):
+        payload = get_model(name)._get_request_payload("hi")
+    assert payload["thinking"]["block_binding"] == {"prefix_mismatch_behavior": "drop_block"}
+    assert "thinking-binding-controls-2026-08-01" in payload["betas"]
+
+
 def test_get_model_vertexai_ignores_gemini_api_key():
     credentials = AnonymousCredentials()
     with (

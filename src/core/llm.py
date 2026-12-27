@@ -113,7 +113,17 @@ def get_model(model_name: AllModelEnum, /) -> ModelT:
         )
     if model_name in AnthropicModelName:
         # Claude 5 models reject non-default sampling params (400); omit temperature.
-        return ChatAnthropic(model_name=api_model_name, streaming=True)
+        # Thinking blocks are bound to the system prompt and tools that produced them, so
+        # handing a conversation to another agent is a 400 unless mismatches are dropped.
+        return ChatAnthropic(
+            model_name=api_model_name,
+            streaming=True,
+            betas=["thinking-binding-controls-2026-08-01"],
+            thinking={
+                "type": "adaptive",
+                "block_binding": {"prefix_mismatch_behavior": "drop_block"},
+            },
+        )
     if model_name in GoogleModelName:
         return ChatGoogleGenerativeAI(model=api_model_name, temperature=0.5, streaming=True)
     if model_name in VertexAIModelName:
