@@ -536,6 +536,9 @@ async def handle_feedback() -> None:
         st.session_state.last_feedback = (None, None)
 
     latest_run_id = st.session_state.messages[-1].run_id
+    # Messages loaded from history have no run_id, so there is no run to rate.
+    if not latest_run_id:
+        return
     feedback = st.feedback("stars", key=latest_run_id)
 
     # If the feedback value or run ID has changed, send a new feedback record
