@@ -118,6 +118,20 @@ def test_app_resume_with_agent_param(mock_agent_client):
     assert not at.exception
 
 
+def test_app_no_feedback_widget_for_history(mock_agent_client):
+    """Messages loaded from history have no run_id, so they cannot be rated."""
+    at = AppTest.from_file("../../src/streamlit_app.py")
+    at.query_params["thread_id"] = "1234"
+    mock_agent_client.get_history.return_value = ChatHistory(
+        messages=[ChatMessage(type="ai", content="The weather is sunny.")]
+    )
+    at.run()
+
+    assert at.chat_message[0].markdown[0].value == "The weather is sunny."
+    assert not at.feedback
+    assert not at.exception
+
+
 def test_app_feedback(mock_agent_client):
     """TODO: Can't figure out how to interact with st.feedback"""
 
@@ -311,7 +325,9 @@ def multi_agent_messages():
 
     # Final response
     supervisor_final = ChatMessage(
-        type="ai", content="All agents have completed their tasks successfully."
+        type="ai",
+        content="All agents have completed their tasks successfully.",
+        run_id="run-1",
     )
 
     return {
