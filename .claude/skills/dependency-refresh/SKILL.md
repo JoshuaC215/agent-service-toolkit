@@ -139,7 +139,7 @@ landing it. Non-key majors need no 3-month wait — just ordinary triage.
 | Supported Python range + classifiers | `pyproject.toml` → `requires-python`, `classifiers` |
 | GitHub Actions versions (`actions/checkout`, `setup-python`, `setup-uv`, `docker/*`, `codecov-action`, …) | `.github/workflows/*.yml` (`uses:`) |
 | `uv` CLI version — **four places, keep in sync** | `.github/workflows/test.yml` (both `setup-uv` steps' `version:`), `docker/Dockerfile.app` + `docker/Dockerfile.service` (`pip install uv==`), `README.md` quickstart (`curl .../uv/<version>/install.sh`) |
-| Infra images used by compose + smoke tests | `compose.yaml` (`postgres:` tag), `docker/compose.mongo.yaml` (`mongo:` tag), `scripts/smoke_test.sh` (`LANGFUSE_REF`) |
+| Infra images used by compose + smoke tests | `compose.yaml` (`postgres:` tag), `docker/compose.mongo.yaml` (`mongo:` tag), `scripts/smoke_test.sh` (`LANGFUSE_REF`, `CLICKHOUSE_TAG`) |
 
 ## The workflow
 
@@ -149,7 +149,7 @@ landing it. Non-key majors need no 3-month wait — just ordinary triage.
    `info.requires_dist`, `info.requires_python`; each release's file
    `upload_time_iso_8601` gives the age for cooldown checks). Also survey the
    non-Python surfaces from the table above: Actions pins, uv CLI, Docker base
-   images, infra image tags, `LANGFUSE_REF`.
+   images, infra image tags, `LANGFUSE_REF`, `CLICKHOUSE_TAG`.
 3. **Triage** each candidate (principles below), honoring both cooldowns.
    New key-dependency majors get a deferred-table row, not a bump.
 4. **Apply safe bumps** by editing pins in `pyproject.toml`. Preserve the

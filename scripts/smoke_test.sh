@@ -43,6 +43,8 @@ export SMOKE_THREAD_ID
 # LangFuse's self-host compose is fetched from upstream at this pinned tag rather
 # than vendored into the repo. Bump this to move to a newer LangFuse.
 LANGFUSE_REF="v3.227.1"
+# LangFuse's compose leaves ClickHouse untagged, and newer images have no /bin/sh for its healthcheck.
+CLICKHOUSE_TAG="26.3"
 
 SERVICE_PID=""
 SERVICE_LOG=""
@@ -194,6 +196,8 @@ smoke_langfuse() {
     echo "  ✗ FAIL: could not fetch LangFuse compose"
     return 1
   fi
+  sed -i.bak "s#clickhouse/clickhouse-server\$#&:$CLICKHOUSE_TAG#" "$LANGFUSE_COMPOSE"
+  rm -f "$LANGFUSE_COMPOSE.bak"
 
   # LANGFUSE_INIT_* seeds an org/project/user and known API keys on first boot, so
   # no manual signup is needed and the keys below are deterministic.
