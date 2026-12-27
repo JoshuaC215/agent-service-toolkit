@@ -17,6 +17,9 @@ resolution-markers = [
 exclude-newer = "0001-01-01T00:00:00Z" # This has no effect and is included for backwards compatibility when using relative exclude-newer values.
 exclude-newer-span = "P14D"
 
+[manifest]
+excludes = ["orjson"]
+
 [[package]]
 name = "ag-ui-a2ui-toolkit"
 version = "0.0.6"
@@ -86,6 +89,7 @@ dependencies = [
     { name = "langgraph-checkpoint-sqlite" },
     { name = "langgraph-supervisor" },
     { name = "langsmith" },
+    { name = "meteorjson", extra = ["orjson"] },
     { name = "numexpr" },
     { name = "numpy" },
     { name = "onnxruntime" },
@@ -152,10 +156,11 @@ requires-dist = [
     { name = "langfuse", specifier = "~=4.12" },
     { name = "langgraph", specifier = "~=1.2.24" },
     { name = "langgraph-checkpoint-mongodb", specifier = "~=0.5.1" },
-    { name = "langgraph-checkpoint-postgres", specifier = "~=3.2.1" },
-    { name = "langgraph-checkpoint-sqlite", specifier = "~=3.1.0" },
+    { name = "langgraph-checkpoint-postgres", specifier = "~=3.3.0" },
+    { name = "langgraph-checkpoint-sqlite", specifier = "~=3.2.0" },
     { name = "langgraph-supervisor", specifier = "~=0.0.31" },
-    { name = "langsmith", specifier = "~=0.16.2" },
+    { name = "langsmith", specifier = "~=0.16.12" },
+    { name = "meteorjson", extras = ["orjson"], specifier = "~=3.13.0" },
     { name = "numexpr", specifier = "~=2.14.1" },
     { name = "numpy", specifier = "~=2.5.0" },
     { name = "onnxruntime", specifier = "~=1.32.0" },
@@ -765,7 +770,6 @@ dependencies = [
     { name = "opentelemetry-api" },
     { name = "opentelemetry-exporter-otlp-proto-grpc" },
     { name = "opentelemetry-sdk" },
-    { name = "orjson" },
     { name = "overrides" },
     { name = "pybase64" },
     { name = "pydantic" },
@@ -2089,7 +2093,7 @@ wheels = [
 
 [[package]]
 name = "langgraph-api"
-version = "0.17.8"
+version = "0.17.10"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "anyio" },
@@ -2112,7 +2116,6 @@ dependencies = [
     { name = "opentelemetry-exporter-otlp-proto-http" },
     { name = "opentelemetry-exporter-prometheus" },
     { name = "opentelemetry-sdk" },
-    { name = "orjson" },
     { name = "prometheus-client" },
     { name = "protobuf" },
     { name = "pyjwt" },
@@ -2128,9 +2131,9 @@ dependencies = [
     { name = "websockets" },
     { name = "zstandard" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/d9/47/78b1d0733d7b468a3397f1b042d67073fdaa75d385fc5d0ce09bb613088b/langgraph_api-0.17.8.tar.gz", hash = "sha256:6e0509f1b6e9ee9cd3cf5df14adb2c8bda3cfc608720b2d33e89c11bcfd6f474", size = 886834, upload-time = "2026-11-24T10:37:57.629Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/bd/fb/e44811d720a11efc0609b95648acdbfc434433343f698e50fd451e7b036d/langgraph_api-0.17.10.tar.gz", hash = "sha256:ffbef442ee14b089b08aa0794e8496a1ae29d91ef71b914e990edb1e2002af40", size = 887096, upload-time = "2026-12-03T19:13:39.204Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/d8/15/2daa04efa03ef40a45deec004150ed2dd6e11ed69a67b7259d869ba8834a/langgraph_api-0.17.8-py3-none-any.whl", hash = "sha256:8f1583e7911ce519cfca642207e6335c87e0cd32e1bc284b637369d593fb4ea7", size = 662919, upload-time = "2026-11-24T10:37:55.942Z" },
+    { url = "https://files.pythonhosted.org/packages/c0/e1/121ae3021769dd26edbe6beaa447f73f913fa9e09a9ddfda8b02e89e9902/langgraph_api-0.17.10-py3-none-any.whl", hash = "sha256:ed7bb071b825d775d5337e1cd054d31ee9cf70a3778b1354f260577f350692a5", size = 663189, upload-time = "2026-12-03T19:13:37.767Z" },
 ]
 
 [[package]]
@@ -2162,31 +2165,32 @@ wheels = [
 
 [[package]]
 name = "langgraph-checkpoint-postgres"
-version = "3.2.1"
+version = "3.3.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "langgraph-checkpoint" },
-    { name = "orjson" },
+    { name = "meteorjson" },
     { name = "psycopg" },
     { name = "psycopg-pool" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/72/16/1ac32b1d315f96db9a8cb93f427fcdbfb48e1d65409c0af8e29fbc0f26b7/langgraph_checkpoint_postgres-3.2.1.tar.gz", hash = "sha256:d1485fd1d6741fa7dde149a3c8e4373b3cb96c8c46f4140fb907ad79ea8130c3", size = 166488, upload-time = "2026-11-14T01:38:53.082Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/a4/0c/4fb4b960ea31a77f8f2bf53ca8d0ef7a561a97d5753923a34dc372e56526/langgraph_checkpoint_postgres-3.3.0.tar.gz", hash = "sha256:2c32417f477bd3cc2ec6bef3cb431e80ddb27efcc6980ca32fc887d54e0e854b", size = 153822, upload-time = "2026-12-10T17:27:04.355Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/3d/60/0ad36f48e12d646731108bd8485f5bd494347738f0b274f0c31a89205cdb/langgraph_checkpoint_postgres-3.2.1-py3-none-any.whl", hash = "sha256:77163c33d76c4f4da0362e544ea19350e1acbfd7f612c4152d207af82501aa91", size = 56300, upload-time = "2026-11-14T01:38:51.893Z" },
+    { url = "https://files.pythonhosted.org/packages/07/c8/7a217a3143305fe1fbb539d51dce9c6484bc8cd0e359169a3f9a369934be/langgraph_checkpoint_postgres-3.3.0-py3-none-any.whl", hash = "sha256:e53af9d85a5164ce70de8f5937edd8c68371d74eee1e1b8d64dbff7d2ad00249", size = 56290, upload-time = "2026-12-10T17:27:03.335Z" },
 ]
 
 [[package]]
 name = "langgraph-checkpoint-sqlite"
-version = "3.1.3"
+version = "3.2.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "aiosqlite" },
     { name = "langgraph-checkpoint" },
+    { name = "meteorjson" },
     { name = "sqlite-vec" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/6a/b7/abc333499322d7d00284255c6a56271c7741f65fba5114a137f96023df43/langgraph_checkpoint_sqlite-3.1.3.tar.gz", hash = "sha256:df305e347e66d97375e680bc4a5337e4d37d5a4996b3c24f49a942c515caa7d7", size = 151241, upload-time = "2026-10-30T22:18:40.218Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/5a/ab/0832a68b4c5ca0cb2546bbb75037725abbf54c95070f1fe66f923d3cd2fe/langgraph_checkpoint_sqlite-3.2.0.tar.gz", hash = "sha256:bd72610e87ffd2249a38f2ffc5f3ce9e457ce46cf5a020f96fbac96daffb0422", size = 141095, upload-time = "2026-12-10T17:30:03.584Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/68/e7/574aee0a314fa1c72e62cef2cc22c4f97655a2a18c4031de08d903841b14/langgraph_checkpoint_sqlite-3.1.3-py3-none-any.whl", hash = "sha256:7ef55348754b8415e9b2bd2a9d6a385a2246c667a57ad34a591d4ab884a4b1a0", size = 41844, upload-time = "2026-10-30T22:18:38.806Z" },
+    { url = "https://files.pythonhosted.org/packages/1a/97/64ee43f618c136d0d5c9a6b184fe01dc5b5cb97fd16304b5bf301c7249f8/langgraph_checkpoint_sqlite-3.2.0-py3-none-any.whl", hash = "sha256:0b55d2023e513b7999d52190af083006e382d522404fcf68b9f41891ca13aede", size = 41902, upload-time = "2026-12-10T17:30:02.608Z" },
 ]
 
 [[package]]
@@ -2244,18 +2248,18 @@ wheels = [
 
 [[package]]
 name = "langgraph-sdk"
-version = "0.4.14"
+version = "0.4.17"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "httpx" },
     { name = "langchain-core" },
     { name = "langchain-protocol" },
-    { name = "orjson" },
+    { name = "meteorjson" },
     { name = "websockets" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/28/4d/d26d0393fa9a305199ebc4fbc2550b9b5b4fd33603bd8bd149ad6b84616f/langgraph_sdk-0.4.14.tar.gz", hash = "sha256:13eb1fee92504d87c1f0f43c8e213e7ba0a46bd23a07e3198e413d48efac5833", size = 371481, upload-time = "2026-11-06T03:03:23.191Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/de/c9/a42b8875312dc2a694aea5a774f79d0f06b4d5753b2392dc72e4070233d3/langgraph_sdk-0.4.17.tar.gz", hash = "sha256:aab5b3e41c06c98f3d5e226506f7acb8605e88386c1c5289e57c51e5d425d4fa", size = 368525, upload-time = "2026-12-12T00:27:29.469Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/14/f1/3db4776fb3673dbae57b0ad2e9f14d9a2c44bde8932df7df0f7671572ed3/langgraph_sdk-0.4.14-py3-none-any.whl", hash = "sha256:d47a6755890ae537aa80613a3138680ac77f5d256a2d3953af95a96328e6964d", size = 171310, upload-time = "2026-11-06T03:03:21.723Z" },
+    { url = "https://files.pythonhosted.org/packages/a1/68/bb3ff8ecfc4160a74f4c1da911881f015f9a91dce53d63b224c9c585da8e/langgraph_sdk-0.4.17-py3-none-any.whl", hash = "sha256:e73b9e9bc5724fd721a39cfe7e4cb8f2d9660595e2c6eb59bb878d271e725561", size = 172662, upload-time = "2026-12-12T00:27:28.428Z" },
 ]
 
 [[package]]
@@ -2273,13 +2277,13 @@ wheels = [
 
 [[package]]
 name = "langsmith"
-version = "0.16.2"
+version = "0.16.12"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "anyio" },
     { name = "distro" },
     { name = "httpx2" },
-    { name = "orjson", marker = "platform_python_implementation != 'PyPy'" },
+    { name = "meteorjson", marker = "platform_python_implementation != 'PyPy'" },
     { name = "packaging" },
     { name = "pydantic" },
     { name = "requests" },
@@ -2291,9 +2295,9 @@ dependencies = [
     { name = "xxhash" },
     { name = "zstandard" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/bb/6b/83233750eaa407df7d1c14df1fd0ed3be866fac5d185d7f879aa434b6b2f/langsmith-0.16.2.tar.gz", hash = "sha256:991592265e5ae7087d5ce0b77545ea593f0e4648e8f23178b12bb44be4ac3f96", size = 5128033, upload-time = "2026-11-24T15:03:07.309Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/62/98/cfce2a047626e7d3425d01df5e78c6d0edb55153d2b4dcd2ff360079956b/langsmith-0.16.12.tar.gz", hash = "sha256:b65956df0c2719847422cc2fbc786b21c231d4d5f98d0c8ed543d0a087c87bb9", size = 5211802, upload-time = "2026-12-10T20:27:50.082Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/e6/1f/019524e293177be400f4f2e35c757e633763020e8d5dead75729b93a276a/langsmith-0.16.2-py3-none-any.whl", hash = "sha256:9553b6fa4d7520d4a0e597ffa2630002b3d5878248baa815917dab2d3e89bc4c", size = 1041005, upload-time = "2026-11-24T15:03:05.057Z" },
+    { url = "https://files.pythonhosted.org/packages/39/05/a83342316fd81e7e565941e16da7d79cb10355b7401140cc765700adefa1/langsmith-0.16.12-py3-none-any.whl", hash = "sha256:ec50cb512c089998425dd9fc44940929e4621dc85d8205ff12f817a8d3c55063", size = 1112774, upload-time = "2026-12-10T20:27:47.591Z" },
 ]
 
 [package.optional-dependencies]
@@ -2514,6 +2518,64 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/d6/54/cfe61301667036ec958cb99bd3efefba235e65cdeb9c84d24a8293ba1d90/mdurl-0.1.2.tar.gz", hash = "sha256:bb413d29f5eea38f31dd4754dd7377d4465116fb207585f97bf925588687c1ba", size = 8729, upload-time = "2022-08-14T12:40:10.846Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/b3/38/89ba8ad64ae25be8de66a6d463314cf1eb366222074cfda9ee839c56a4b4/mdurl-0.1.2-py3-none-any.whl", hash = "sha256:84008a41e51615a49fc9966191ff91509e3c40b939176e643fd50a5c2196b8f8", size = 9979, upload-time = "2022-08-14T12:40:09.779Z" },
+]
+
+[[package]]
+name = "meteorjson"
+version = "3.13.0"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/6b/5f/a1672c32245cba237bbd77c2fafbb07ca50fd5330c1268c694259ddbc947/meteorjson-3.13.0.tar.gz", hash = "sha256:0e88f4df859e88580cda521e9c84a22260f35cddd94fe9be91b2938e6ba35cdd", size = 3422034, upload-time = "2026-12-09T17:06:32.054Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/8b/27/88299af548f135dbd7e1538274e4843066f6c2329ee56be18e3e6aff2e9c/meteorjson-3.13.0-cp312-cp312-macosx_10_15_universal2.macosx_10_15_x86_64.macosx_11_0_arm64.whl", hash = "sha256:adef511d3b753ea6653d4dc6085baafd00d7ac42f61f75d45f02ce0a027d7157", size = 228988, upload-time = "2026-12-09T17:05:33.188Z" },
+    { url = "https://files.pythonhosted.org/packages/21/64/262706fccb790c026e6cbf94b7761faa46f04821e9cda84367e0f36dae42/meteorjson-3.13.0-cp312-cp312-macosx_15_0_arm64.whl", hash = "sha256:32933980118ebd33ecf54400c893d72837d8db6e59a11da4dec8887bb45f40ae", size = 120269, upload-time = "2026-12-09T17:05:34.657Z" },
+    { url = "https://files.pythonhosted.org/packages/b7/fc/dae8af706a4748520e335e21a92623e1c6cb9a5f288c1b2afc843c6dff35/meteorjson-3.13.0-cp312-cp312-manylinux2014_aarch64.manylinux_2_17_aarch64.whl", hash = "sha256:5cb4b32a622e6f07a97792dfc81bc7cc8a1cbb2dfb71da63d9ddf396ea81e16c", size = 128812, upload-time = "2026-12-09T17:05:35.927Z" },
+    { url = "https://files.pythonhosted.org/packages/38/6c/8833490f7747009db5814e8721eedb2f7eb559519a98154ce4965de0494b/meteorjson-3.13.0-cp312-cp312-manylinux2014_i686.manylinux_2_17_i686.whl", hash = "sha256:ca4684478b1972fe65bd63a1476cda7bebc188014ed762bbcfeeb34f192c0e7b", size = 127398, upload-time = "2026-12-09T17:05:37.208Z" },
+    { url = "https://files.pythonhosted.org/packages/28/8a/82e882311ab947b961c0af00d0bb4eded6157855ee822158100f17dc926c/meteorjson-3.13.0-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:2cebda4463266ab9fa4cb7d6131412c4d3f3e99575a324b26e14648a8c7f196d", size = 132019, upload-time = "2026-12-09T17:05:38.461Z" },
+    { url = "https://files.pythonhosted.org/packages/ec/1a/73258b909d6a62aebfd99926102c344bc712219c1d6a6f7502c14d4f0297/meteorjson-3.13.0-cp312-cp312-manylinux_2_35_armv7l.whl", hash = "sha256:90edb9bb77ab8f78241b93a52d3d47c5bc76452f868dc37e8a3be7ae78053131", size = 109734, upload-time = "2026-12-09T17:05:39.823Z" },
+    { url = "https://files.pythonhosted.org/packages/0d/2a/6602fa8447804b4a1c53f820541de76d1dd8515b3fe937370f34c5481354/meteorjson-3.13.0-cp312-cp312-musllinux_1_2_aarch64.whl", hash = "sha256:e39b95e4eed2e224b30f2a508c295421464acfa2e043f56af45e534a6309cbb3", size = 135119, upload-time = "2026-12-09T17:05:41.075Z" },
+    { url = "https://files.pythonhosted.org/packages/1c/b3/4ef10d090e24065fcf5188c5a9065d0b162bddfb613e5462d1136a0282d9/meteorjson-3.13.0-cp312-cp312-musllinux_1_2_x86_64.whl", hash = "sha256:23fead6e3783f312b206bdec6e25b4726f58dd8cc8802d535c5d2c3013a037d1", size = 129905, upload-time = "2026-12-09T17:05:42.318Z" },
+    { url = "https://files.pythonhosted.org/packages/36/0d/eae375159242333cfa6e4cbde46f1ab80b245cbf6fbb400696c1b84eeeaa/meteorjson-3.13.0-cp312-cp312-win32.whl", hash = "sha256:aee3dda894be7da06407d45d922e2fb4f8286a8ebd9e83895d90b6a0304990a7", size = 123586, upload-time = "2026-12-09T17:05:43.621Z" },
+    { url = "https://files.pythonhosted.org/packages/11/d8/4e979f56ec549443a5034b15e33a3535071b1b46ec3aceb84a4e107b0080/meteorjson-3.13.0-cp312-cp312-win_amd64.whl", hash = "sha256:afa7a165b7ff59b0956ba78b7ec71362ea59d0242bd84715832b17d77e4fe877", size = 122920, upload-time = "2026-12-09T17:05:44.843Z" },
+    { url = "https://files.pythonhosted.org/packages/1c/0f/23fa3892de2f51bf3ae9c959c49cea0b96182b22c9508427bbc465a4618a/meteorjson-3.13.0-cp312-cp312-win_arm64.whl", hash = "sha256:1fcbc60f62a93deeb6c3facc1f4f23dcf74ab59c231806bb39c7ea6309074ac7", size = 125836, upload-time = "2026-12-09T17:05:46.169Z" },
+    { url = "https://files.pythonhosted.org/packages/b9/dd/0b839eb5fff4714f6d1bdabe7074c349b526100f45f167061f291953612c/meteorjson-3.13.0-cp313-cp313-macosx_10_15_universal2.macosx_10_15_x86_64.macosx_11_0_arm64.whl", hash = "sha256:1b57e566337a20cde86a738d702b86974e74fbb31130e1a1909b7156b984851a", size = 228902, upload-time = "2026-12-09T17:05:47.464Z" },
+    { url = "https://files.pythonhosted.org/packages/99/c9/4d3ba02b1abf2d28edc733722637adc13893082e6ff0bad84430666dbc64/meteorjson-3.13.0-cp313-cp313-macosx_15_0_arm64.whl", hash = "sha256:e282425a596c044f06d34b416157067225c6ff898bfd80822af2691036cb4870", size = 120220, upload-time = "2026-12-09T17:05:48.782Z" },
+    { url = "https://files.pythonhosted.org/packages/ce/3a/42c56dad70fe73f514d1daa427376d1d1435c776898d28a986f39ab39054/meteorjson-3.13.0-cp313-cp313-manylinux2014_aarch64.manylinux_2_17_aarch64.whl", hash = "sha256:86f7f639c3a4cb3f11e03a6c217b879b808d452fb67f28547edbe7f4aaf63f7d", size = 128827, upload-time = "2026-12-09T17:05:50.017Z" },
+    { url = "https://files.pythonhosted.org/packages/34/e8/dc57a14f8ed1331de0162b78cff01ec9ff6d6844b194c5828389a1a1f521/meteorjson-3.13.0-cp313-cp313-manylinux2014_i686.manylinux_2_17_i686.whl", hash = "sha256:481075527171f1bc2519efb0a8a2a7560300a395e7b0a7329207481427d51196", size = 127378, upload-time = "2026-12-09T17:05:51.326Z" },
+    { url = "https://files.pythonhosted.org/packages/4e/06/185cbd94548966d0d6b2818c2eb2dc0437d43b55c6b68593e6b14e9ca990/meteorjson-3.13.0-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:060c6f30fbd96e9413ff34a5320c3074b50e8624c4e5521c01f02579773c0eaf", size = 131938, upload-time = "2026-12-09T17:05:52.594Z" },
+    { url = "https://files.pythonhosted.org/packages/06/5a/bb9e9d443369e86d54917279df1ca549357449ab6c8202c3fb341bad4cd3/meteorjson-3.13.0-cp313-cp313-manylinux_2_35_armv7l.whl", hash = "sha256:862c7d8f6915f2b9ff38ba77d34877c7a3ae2f4f68b28d96d11dbe11a7fa2d7c", size = 109725, upload-time = "2026-12-09T17:05:53.757Z" },
+    { url = "https://files.pythonhosted.org/packages/bd/e8/b4971b497f43ffbb74d62ea216e9f82e991b550062a7845b4fd59ed6cfe0/meteorjson-3.13.0-cp313-cp313-musllinux_1_2_aarch64.whl", hash = "sha256:a692575f00b7bc8ad59ec65666818152903641f269d39745276e9df160a23f9c", size = 135073, upload-time = "2026-12-09T17:05:55.01Z" },
+    { url = "https://files.pythonhosted.org/packages/ce/9a/6a6ad9ef993c5ddca407c7de88986005d9606f5430a05d42a1158fdf093c/meteorjson-3.13.0-cp313-cp313-musllinux_1_2_x86_64.whl", hash = "sha256:a0409455a0812b2350963a6de4348a1b52eb213937b0580e5ac15891b47d78fa", size = 129853, upload-time = "2026-12-09T17:05:56.424Z" },
+    { url = "https://files.pythonhosted.org/packages/0d/a7/be36db2904b8837320536209cd55788baa404d3512dd8fdac9bd94a4ce0b/meteorjson-3.13.0-cp313-cp313-win32.whl", hash = "sha256:84409861e31fbdfce6699705a4235fdc6cf85ba09e8437d229a221fe0c8d248c", size = 123573, upload-time = "2026-12-09T17:05:57.899Z" },
+    { url = "https://files.pythonhosted.org/packages/dd/4c/ac2023fa2f03a99c030c6693220f8db6ed02465f8b23ac112d8ad4c30e77/meteorjson-3.13.0-cp313-cp313-win_amd64.whl", hash = "sha256:da3c4f66f8423c666a3ae182ef8280daf19879545e0317ab66b8562c8aeababf", size = 122933, upload-time = "2026-12-09T17:05:59.089Z" },
+    { url = "https://files.pythonhosted.org/packages/13/8a/199532f3c4718371b9fc56c07e7ec5c74a4f4aa4ca36cb96e384d38afe54/meteorjson-3.13.0-cp313-cp313-win_arm64.whl", hash = "sha256:34bd740d7f22bf4e46ba5246c055eeca5374a56a4437bb8368eb6d7efb22e6ae", size = 125794, upload-time = "2026-12-09T17:06:00.542Z" },
+    { url = "https://files.pythonhosted.org/packages/f0/7c/ad665fd64309a3b2adb83fc73d6fce9170092d09b75ccf4308cb3d62ddc6/meteorjson-3.13.0-cp314-cp314-macosx_10_15_universal2.macosx_10_15_x86_64.macosx_11_0_arm64.whl", hash = "sha256:888b25945f178b5b00cc6a8020c01c6b88c6551ba9680efab875f468921329ef", size = 228893, upload-time = "2026-12-09T17:06:01.882Z" },
+    { url = "https://files.pythonhosted.org/packages/13/06/30dd30b25030fe78b72eb63ce82ccdaf8a9a9d84fa166c701f989ff1019a/meteorjson-3.13.0-cp314-cp314-macosx_15_0_arm64.whl", hash = "sha256:05126ca8ba5054cdcdaa86d63e6f09713c45b8259f89496a0d1f43a55fb07c7f", size = 120212, upload-time = "2026-12-09T17:06:04.07Z" },
+    { url = "https://files.pythonhosted.org/packages/b6/25/415064dcba704eb39ef3cbc0b95ccc59bf73c2a16c6006ab9b765b497f54/meteorjson-3.13.0-cp314-cp314-manylinux2014_aarch64.manylinux_2_17_aarch64.whl", hash = "sha256:f5ed9133ed242a6ccaf1eec93fec75c1041013d5668129734c180495571773fa", size = 128816, upload-time = "2026-12-09T17:06:05.86Z" },
+    { url = "https://files.pythonhosted.org/packages/0a/71/e1c28f18d07d067a5169a85753d056417b11a644d0fc64d775ea84b82b92/meteorjson-3.13.0-cp314-cp314-manylinux2014_i686.manylinux_2_17_i686.whl", hash = "sha256:49494b5bc1003caebda25ec50cbbe72f699be9ea8f5bce1ff9ebb891c6926b75", size = 127402, upload-time = "2026-12-09T17:06:07.084Z" },
+    { url = "https://files.pythonhosted.org/packages/2e/71/b097f6d91cd6e08ca8e1b902a8deaf4be5cfee701fdb5b2dec318d8adb91/meteorjson-3.13.0-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:c8e024b2f490f69eae8cdcf7c1c6132bf832f091ff749b63e401daa60ae3312a", size = 131918, upload-time = "2026-12-09T17:06:08.34Z" },
+    { url = "https://files.pythonhosted.org/packages/12/52/56f3ca66fce1a70b43b697a6eb8d6ec5867ef821e29399f6f1e5b6702480/meteorjson-3.13.0-cp314-cp314-manylinux_2_35_armv7l.whl", hash = "sha256:b7aa0c7d22999b3f246a0c2a6ae2db62806feb9119a56879af30fd9724df16d6", size = 109672, upload-time = "2026-12-09T17:06:09.465Z" },
+    { url = "https://files.pythonhosted.org/packages/03/cb/d5134af8f9ec44971fbb335f2095c80c226b659336d82993610b2909334b/meteorjson-3.13.0-cp314-cp314-musllinux_1_2_aarch64.whl", hash = "sha256:5e2abc17e1140e4710bee5a16b18786efe1aba0f9e39d91483c7e3f625fd1728", size = 135069, upload-time = "2026-12-09T17:06:10.791Z" },
+    { url = "https://files.pythonhosted.org/packages/47/ce/7e91d597a471d44a14a1960793949decd442440a87bf5034c7adcad94640/meteorjson-3.13.0-cp314-cp314-musllinux_1_2_x86_64.whl", hash = "sha256:d71243e10e89659e8f849e06ff347f743f7f92e0a06f14b21e126f3cc1e0c2da", size = 129880, upload-time = "2026-12-09T17:06:12.06Z" },
+    { url = "https://files.pythonhosted.org/packages/41/29/cfe9ff6ec9cb54550a63cfa0d11ceb0cdc5855f915fbe5e3000b38a40b00/meteorjson-3.13.0-cp314-cp314-win32.whl", hash = "sha256:c3262a34fb4fac3c2f224ef28cfa22ddf6aa83ea303baea99f95a45a3f347d86", size = 123617, upload-time = "2026-12-09T17:06:13.315Z" },
+    { url = "https://files.pythonhosted.org/packages/f8/14/9905e350778185670ce33b1e1df7fed269dbb60f83ed795d791bd4005282/meteorjson-3.13.0-cp314-cp314-win_amd64.whl", hash = "sha256:248f93993de159a94f339d336876fc44b35135c7a8b79d6b360b93e32fdbf8e4", size = 122943, upload-time = "2026-12-09T17:06:14.621Z" },
+    { url = "https://files.pythonhosted.org/packages/5f/3c/e1ede58f55743705aee4448cf9ea59eaf592ad1a76df4f9d5daead1786fd/meteorjson-3.13.0-cp314-cp314-win_arm64.whl", hash = "sha256:20f9c7e4ef4225e8dc72794eb1419b2ae3d762eb50f212f7a7992a00ac21bf4e", size = 125787, upload-time = "2026-12-09T17:06:15.979Z" },
+]
+
+[package.optional-dependencies]
+orjson = [
+    { name = "meteorjson-orjson" },
+]
+
+[[package]]
+name = "meteorjson-orjson"
+version = "0.1.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "meteorjson" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/52/89/a95b8da0b21bb1987bd553984fa083ed4eeae6e4e3e67e715b6c348eea77/meteorjson_orjson-0.1.0.tar.gz", hash = "sha256:b43973a9496bf1c36de33bd3a065e1031f2fc6e3c6779024d774e8c3ba02a652", size = 1594, upload-time = "2026-12-09T16:30:04.871Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/7e/27/8a3aabac89abee7eac62dec376244d9433224db29dbe7dfe4b9ca708f4c8/meteorjson_orjson-0.1.0-py3-none-any.whl", hash = "sha256:a6fb3a285d6a8388b5aaf9de3ff721acedcb3b195a98c9767f4ede9998e6db40", size = 3712, upload-time = "2026-12-09T16:30:03.676Z" },
 ]
 
 [[package]]
@@ -3031,44 +3093,6 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/37/3f/50f95972b50e8e353f5b9342034c9cd17730f1956f009ce6a3fbbd89f9ce/opentelemetry_semantic_conventions-0.66b2.tar.gz", hash = "sha256:7da5f1a5dc4383eb66711d4d3d3e71824d9403ac1559fea021cc103c1a4c4976", size = 150246, upload-time = "2026-10-29T17:29:55.682Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/67/bd/6bf33ed31521c565931c037e9e81bac47c1acb000e850c6e24220e2a0c00/opentelemetry_semantic_conventions-0.66b2-py3-none-any.whl", hash = "sha256:4cbe61e5f9275d57ab31708446e7938ef4291ebbe6a7fca6f7a629c5acae87d8", size = 206280, upload-time = "2026-10-29T17:29:35.062Z" },
-]
-
-[[package]]
-name = "orjson"
-version = "3.13.0"
-source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/f2/72/380b97dc45bd162d23afe5194721ef678d9eac7cfaa549fe2873f7f0a518/orjson-3.13.0.tar.gz", hash = "sha256:d1de5eb04485110c5da4c657e49168995d55e076b1ce60f1a042e254f4186c4f", size = 2732604, upload-time = "2026-10-07T14:09:25.719Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/98/17/ed65f84ed5ed6a1e06eb628611b4172e7480fc4ad92594856751a6363cac/orjson-3.13.0-cp312-cp312-macosx_10_15_x86_64.macosx_11_0_arm64.macosx_10_15_universal2.whl", hash = "sha256:fb8644dc6d705e1269ed2842bf4dbe2b4e50d670de503bf79d5cef3a5148a4c7", size = 223063, upload-time = "2026-10-07T14:08:21.979Z" },
-    { url = "https://files.pythonhosted.org/packages/6f/4d/9332eb96d2e379384be0f211f543835eebc81f460c9403b84abe1294c431/orjson-3.13.0-cp312-cp312-macosx_15_0_arm64.whl", hash = "sha256:6ff2a2c67f35202f7d823753d38ad371a9b7fc297567cdfff4420e763cb9f6f8", size = 123364, upload-time = "2026-10-07T14:08:24.026Z" },
-    { url = "https://files.pythonhosted.org/packages/b4/06/558456b7da27e974a8c9ea09117b07119f6fa131cd62b8b9ecad9eea94e1/orjson-3.13.0-cp312-cp312-manylinux2014_armv7l.manylinux_2_17_armv7l.whl", hash = "sha256:65c4e0e106ccc7265b488385659117a6805c37d042f737558ecd68aa0c67ad8f", size = 113199, upload-time = "2026-10-07T14:08:25.476Z" },
-    { url = "https://files.pythonhosted.org/packages/b7/f2/1187a9c09965620348262ec0f406868f6d7c234b2e9b5ee51020bdde5748/orjson-3.13.0-cp312-cp312-manylinux2014_i686.manylinux_2_17_i686.whl", hash = "sha256:fbbad6b9b1da43f25c1f5b20cd5a268e028a2fc95d5a8d1ade6059973bc71584", size = 130329, upload-time = "2026-10-07T14:08:26.877Z" },
-    { url = "https://files.pythonhosted.org/packages/46/07/5d1a151bc11600434fe799e73abfc6a4d463d02e149a20e47c59d3a985ae/orjson-3.13.0-cp312-cp312-manylinux_2_17_aarch64.manylinux2014_aarch64.whl", hash = "sha256:ae1d895cf7bbfd50ef34bb63bb727b14514f259f3e3f8dd010783bd38e864c6e", size = 129072, upload-time = "2026-10-07T14:08:28.355Z" },
-    { url = "https://files.pythonhosted.org/packages/ea/8c/bb07c368abbf4021c4cd01c12edb526e00090f7f750ff1b88da6e6b6c7a6/orjson-3.13.0-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl", hash = "sha256:bceadfd314bd238f584fc229a4bbaf0e573597e7a026dec5429fbf29fd66c641", size = 130612, upload-time = "2026-10-07T14:08:30.041Z" },
-    { url = "https://files.pythonhosted.org/packages/d2/8d/4b66d19619ed344ac000ffea7c006477d0061d580646e736ef0e203759e8/orjson-3.13.0-cp312-cp312-musllinux_1_2_aarch64.whl", hash = "sha256:b74c30e56346aad067937d766846ee74c231d1d18aad3f324e9b9261de3b2d5e", size = 134632, upload-time = "2026-10-07T14:08:31.474Z" },
-    { url = "https://files.pythonhosted.org/packages/ea/88/f8221f6593e37eb26ec4706e185b9ac6f38ff0c8f7bad5459844031ffd2d/orjson-3.13.0-cp312-cp312-musllinux_1_2_x86_64.whl", hash = "sha256:4329c19b8a25693f60a77b867c9d2a3ab637b20e36f5b7bea7f5acb492b44b15", size = 126807, upload-time = "2026-10-07T14:08:32.914Z" },
-    { url = "https://files.pythonhosted.org/packages/58/9d/a1ca7321eeafd7d72e174cdc388cc96301f41516d863e7b1f64f0a1735be/orjson-3.13.0-cp312-cp312-win_amd64.whl", hash = "sha256:b571236d8393edcd3236e07423f762bfcf571f852aad667a3bce9e7b755e0790", size = 121538, upload-time = "2026-10-07T14:08:34.325Z" },
-    { url = "https://files.pythonhosted.org/packages/d0/a0/1f19b4779c910104370932fceb9ed436b47ac077f297db74008062525c04/orjson-3.13.0-cp312-cp312-win_arm64.whl", hash = "sha256:8594956a75223f657e1e68c568c0eeb3dd145f02cd6b78a47fd9a8095dbc4eae", size = 126259, upload-time = "2026-10-07T14:08:35.765Z" },
-    { url = "https://files.pythonhosted.org/packages/a9/56/f8ad2546150168858c16915c452b00eecb79597597524d1ad6ae14ad4eab/orjson-3.13.0-cp313-cp313-macosx_10_15_x86_64.macosx_11_0_arm64.macosx_10_15_universal2.whl", hash = "sha256:64e8f345048d988c8b68d3882e5d41028fca1219a9939b32e4a77be34c8ae8e3", size = 222892, upload-time = "2026-10-07T14:08:37.495Z" },
-    { url = "https://files.pythonhosted.org/packages/1f/19/725d23160b2471a3f27026c55bb79af34687652d8be8f5f583cee5dcd42f/orjson-3.13.0-cp313-cp313-macosx_15_0_arm64.whl", hash = "sha256:ded33b972cffdaf4ca0ac917338ab61d2bb10d68987dbcae641c313fbfdbf499", size = 123319, upload-time = "2026-10-07T14:08:38.989Z" },
-    { url = "https://files.pythonhosted.org/packages/ac/08/e5d81a00b22c73dfcb60d80da3bd92d5a7684346593536565f184dbae3c9/orjson-3.13.0-cp313-cp313-manylinux2014_armv7l.manylinux_2_17_armv7l.whl", hash = "sha256:45e34deb3437509f4ec9888dd9ee5dc426cfe21be10f1eb4ea3a9e4d33034f9e", size = 113196, upload-time = "2026-10-07T14:08:40.383Z" },
-    { url = "https://files.pythonhosted.org/packages/67/78/fda6117c69a43e470b1e9dff38dd8c5f0bc6fd8a47e4d4561ab023039335/orjson-3.13.0-cp313-cp313-manylinux2014_i686.manylinux_2_17_i686.whl", hash = "sha256:9825b954155b345c4759f24e5f8d652b9aec2261bb5d4e1abe06bba0a1200535", size = 130245, upload-time = "2026-10-07T14:08:41.878Z" },
-    { url = "https://files.pythonhosted.org/packages/6d/31/d0cfebd456defb234414795ae7599696bf124843dfe077d0c9ece0c93554/orjson-3.13.0-cp313-cp313-manylinux_2_17_aarch64.manylinux2014_aarch64.whl", hash = "sha256:b081f0e7b600ff24513dec4ca75507fa05e904607847e386e8310d5b7b96b6c7", size = 128981, upload-time = "2026-10-07T14:08:43.716Z" },
-    { url = "https://files.pythonhosted.org/packages/45/46/f8d83189ff5b7b2ff225a58c5908618cc4e86afe09e65d17a30ac68c9da4/orjson-3.13.0-cp313-cp313-manylinux_2_17_x86_64.manylinux2014_x86_64.whl", hash = "sha256:cbed5f4c4b88d94bcc36115f4c3bb3aa25da1563a5c3328aa3acebce2b083040", size = 130370, upload-time = "2026-10-07T14:08:45.132Z" },
-    { url = "https://files.pythonhosted.org/packages/e6/6a/d6344c305003ea826b3fa0482645a897a3cd6d477ed74e1fe15d3322cb23/orjson-3.13.0-cp313-cp313-musllinux_1_2_aarch64.whl", hash = "sha256:e9b61676116f755126b90e740a9cff36b91562f47ec330056cc88cc3b9f02f4b", size = 134595, upload-time = "2026-10-07T14:08:46.63Z" },
-    { url = "https://files.pythonhosted.org/packages/9f/52/d73fa44f88d53e02d10de1cf77c16ed13204ff5bca47e1692da6b406619c/orjson-3.13.0-cp313-cp313-musllinux_1_2_x86_64.whl", hash = "sha256:3ef75ed7e81dae34a3649f82df52cd85f9ac839a7d6ec78ab355b33b3b27ef7f", size = 126513, upload-time = "2026-10-07T14:08:48.111Z" },
-    { url = "https://files.pythonhosted.org/packages/fb/f8/bcfc50b4ab851c4f9c0ee62f52bf3b28f0bcd0d9fe08e0ad98d4585148db/orjson-3.13.0-cp313-cp313-win_amd64.whl", hash = "sha256:4ee06e53b998c71ce3eb93b86222912fdd9dcced685ac64d4525d36fac338ea4", size = 121371, upload-time = "2026-10-07T14:08:49.549Z" },
-    { url = "https://files.pythonhosted.org/packages/7b/7a/d6927845712ec2b1e89263cd12d7203531db185dbad67f914226f2fca156/orjson-3.13.0-cp313-cp313-win_arm64.whl", hash = "sha256:89efecad02515df7f318d0613b5dfd6d2a1acd323a2b8294712789a715945525", size = 126134, upload-time = "2026-10-07T14:08:51.118Z" },
-    { url = "https://files.pythonhosted.org/packages/f0/10/98b5a3cdc086abf78d8cd20bb0cba124485d4b6a745722197bd209d967a5/orjson-3.13.0-cp314-cp314-macosx_10_15_x86_64.macosx_11_0_arm64.macosx_10_15_universal2.whl", hash = "sha256:a7bfc7db961c7d96cb75889dc6a1e4ae1e91d87ee61da564f582bd742b8dfeef", size = 222889, upload-time = "2026-10-07T14:08:52.673Z" },
-    { url = "https://files.pythonhosted.org/packages/22/7c/7728c5280ab5202f4891ff4b0b96e2e1dbd5520dfee53edf083c54409a64/orjson-3.13.0-cp314-cp314-macosx_15_0_arm64.whl", hash = "sha256:91d933e668ff0ffe164d7c2daec36beba6d1ce7fadb71538fbe142a71f8a1e6e", size = 123312, upload-time = "2026-10-07T14:08:54.25Z" },
-    { url = "https://files.pythonhosted.org/packages/a9/a5/d9a44321e6f66c0f64b45be587395f87ad94cb447bce7d92286f6b97d46a/orjson-3.13.0-cp314-cp314-manylinux2014_armv7l.manylinux_2_17_armv7l.whl", hash = "sha256:6c8bfe728b81b0fd58a3c7f3f9c5a113f87f2992c9948e0f28707aafd737c0bc", size = 113146, upload-time = "2026-10-07T14:08:55.803Z" },
-    { url = "https://files.pythonhosted.org/packages/80/da/d95c80d413f288feb471e16d82e5c1512d2439728e3bac917d058c31f098/orjson-3.13.0-cp314-cp314-manylinux2014_i686.manylinux_2_17_i686.whl", hash = "sha256:e8e05549f3b30f9d8a8e28c5aba11cc2a4b90b90961ec685ca58444b0815fc09", size = 130348, upload-time = "2026-10-07T14:08:57.31Z" },
-    { url = "https://files.pythonhosted.org/packages/04/0f/36fdfb32ad1852997bac00e3ce52c7888d8a1094ba9dcdcbb22fcc6b953a/orjson-3.13.0-cp314-cp314-manylinux_2_17_aarch64.manylinux2014_aarch64.whl", hash = "sha256:c749ab3ac30b5ab1ffb7677f8b92eacfdfdc5260210baa398f845bc3714c05d8", size = 128971, upload-time = "2026-10-07T14:08:58.843Z" },
-    { url = "https://files.pythonhosted.org/packages/25/de/a82acf93bdcca0c79ccff25ef0c6868d24ccbc2e72f21fae39c8cabce4f1/orjson-3.13.0-cp314-cp314-manylinux_2_17_x86_64.manylinux2014_x86_64.whl", hash = "sha256:58a9619d88f8818d9ab6b39d70d203789457ba13c1ed5d274f33ce9ae7e81a36", size = 130359, upload-time = "2026-10-07T14:09:00.412Z" },
-    { url = "https://files.pythonhosted.org/packages/71/ca/2bc4f7697cb9f6897bf61aca11803df096a5d971bf69ef5538b243bb1fa8/orjson-3.13.0-cp314-cp314-musllinux_1_2_aarch64.whl", hash = "sha256:2715c4808d1571029ed18fd07a82140bf3ba7def0dc89f8d015c416e3649bf87", size = 134583, upload-time = "2026-10-07T14:09:02.047Z" },
-    { url = "https://files.pythonhosted.org/packages/23/b3/12b1af9b87ff9fa0aaf4e5724c87672b30bb5de76f275f7fac64e8219c1b/orjson-3.13.0-cp314-cp314-musllinux_1_2_x86_64.whl", hash = "sha256:08bf722f923d2100bc5e5a5dcf72c656db557049c1bea26582fdd5dd9d5395a1", size = 126500, upload-time = "2026-10-07T14:09:03.863Z" },
-    { url = "https://files.pythonhosted.org/packages/ad/ea/cf257fc8a7f4b18f5677c22b3a9673a1b51d4b7161f25177ed389b76560e/orjson-3.13.0-cp314-cp314-win_amd64.whl", hash = "sha256:6adcaa85d79977659a448b4123a88eb33511a11ed2db243535ad7ea88a6668e0", size = 121378, upload-time = "2026-10-07T14:09:05.375Z" },
-    { url = "https://files.pythonhosted.org/packages/05/0a/9f4643f849e9918eab11983b83928af3aac14bedb04002e28e885ee1936f/orjson-3.13.0-cp314-cp314-win_arm64.whl", hash = "sha256:83705c12b4afde10c62a5dd3fe6fdb21b7900bd0dcd5af1c85612ae94d0ee590", size = 126123, upload-time = "2026-10-07T14:09:07.085Z" },
 ]
 
 [[package]]

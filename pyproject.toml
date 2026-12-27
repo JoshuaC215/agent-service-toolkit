@@ -34,10 +34,12 @@ dependencies = [
     "langfuse ~=4.12",
     "langgraph ~=1.2.24",
     "langgraph-checkpoint-mongodb ~=0.5.1",
-    "langgraph-checkpoint-postgres~=3.2.1",
-    "langgraph-checkpoint-sqlite ~=3.1.0",
+    "langgraph-checkpoint-postgres~=3.3.0",
+    "langgraph-checkpoint-sqlite ~=3.2.0",
     "langgraph-supervisor ~=0.0.31",
-    "langsmith ~=0.16.2",
+    "langsmith ~=0.16.12",
+    # Shim for dependencies that still import orjson (see exclude-dependencies); maintained until 2027-05-31.
+    "meteorjson[orjson] ~=3.13.0",
     "numexpr ~=2.14.1",
     "numpy ~=2.5.0",
     "onnxruntime ~= 1.32.0",
@@ -67,6 +69,8 @@ rag = ["langchain-chroma ~=1.2.0"]
 # Policy and override procedure: .claude/skills/dependency-refresh/SKILL.md
 [tool.uv]
 exclude-newer = "14 days"
+# Unpatched advisories (CVE-2026-111182 and others) with no fixed release.
+exclude-dependencies = ["orjson"]
 
 [dependency-groups]
 dev = [
