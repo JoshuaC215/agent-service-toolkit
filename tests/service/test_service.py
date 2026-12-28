@@ -483,3 +483,18 @@ def test_info(test_client, mock_settings) -> None:
 
     assert output.default_model == OpenAIModelName.GPT_6_LUNA
     assert output.models == [OpenAIModelName.GPT_6_LUNA, OpenAIModelName.GPT_61_TERRA]
+
+
+@pytest.mark.parametrize(
+    ("method", "path", "kwargs"),
+    [
+        ("POST", "/no-such-agent/invoke", {"json": {"message": "hi"}}),
+        ("POST", "/no-such-agent/stream", {"json": {"message": "hi"}}),
+        ("POST", "/no-such-agent/history", {"json": {"thread_id": "thread-1"}}),
+        ("GET", "/no-such-agent/threads", {"params": {"user_id": "user-123"}}),
+    ],
+)
+def test_unknown_agent_returns_404(test_client, method: str, path: str, kwargs: dict) -> None:
+    response = test_client.request(method, path, **kwargs)
+    assert response.status_code == 404
+    assert response.json()["detail"] == "Agent no-such-agent not found"
