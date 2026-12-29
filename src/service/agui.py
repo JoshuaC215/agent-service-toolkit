@@ -43,9 +43,16 @@ def _base_config(input_data: RunAgentInput, agent_id: str) -> RunnableConfig:
     API's `model` / `user_id` / `agent_config` fields. `thread_id` is taken from
     the AG-UI input by the `ag-ui-langgraph` package itself.
     """
-    forwarded: dict[str, Any] = input_data.forwarded_props or {}
-    configurable = forwarded.get("configurable") or {}
-    if not isinstance(configurable, dict):
+    forwarded = input_data.forwarded_props
+    if forwarded is None:
+        forwarded = {}
+    elif not isinstance(forwarded, dict):
+        raise HTTPException(status_code=422, detail="forwardedProps must be an object")
+
+    configurable = forwarded.get("configurable")
+    if configurable is None:
+        configurable = {}
+    elif not isinstance(configurable, dict):
         raise HTTPException(status_code=422, detail="forwardedProps.configurable must be an object")
     if overlap := RESERVED_CONFIGURABLE_KEYS & configurable.keys():
         raise HTTPException(
@@ -68,6 +75,7 @@ def _base_config(input_data: RunAgentInput, agent_id: str) -> RunnableConfig:
         # Recorded in checkpoint metadata so AG-UI threads show up in /threads too.
         metadata={"user_id": user_id, "agent_id": agent_id},
         callbacks=callbacks,
+        recursion_limit=settings.AGENT_RECURSION_LIMIT,
     )
 
 

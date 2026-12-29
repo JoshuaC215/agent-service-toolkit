@@ -21,10 +21,12 @@ event_adapter: TypeAdapter[Event] = TypeAdapter(Event)
 
 # Captures the configurable seen by the agent, for the forwardedProps test
 captured_configurable: dict[str, Any] = {}
+captured_recursion_limit: list[int | None] = []
 
 
 async def call_model(state: MessagesState, config: RunnableConfig) -> MessagesState:
     captured_configurable.update(config["configurable"])
+    captured_recursion_limit.append(config.get("recursion_limit"))
     model = FakeListChatModel(responses=[FAKE_RESPONSE])
     response = await model.ainvoke(state["messages"])
     return {"messages": [response]}
@@ -53,6 +55,7 @@ interrupt_agent = interrupt_graph.compile(checkpointer=MemorySaver())
 def _reset_captured_configurable():
     """Every test using model_agent writes to this shared dict; reset before each test."""
     captured_configurable.clear()
+    captured_recursion_limit.clear()
     yield
 
 
@@ -193,9 +196,23 @@ def test_agui_configurable_reserved_keys(mock_agui_agent, test_client) -> None:
 
 
 def test_agui_configurable_wrong_type(mock_agui_agent, test_client) -> None:
-    body = run_input(forwardedProps={"configurable": "not-a-dict"})
-    response = test_client.post("/agui/model-agent/run", json=body)
+    for bad in ("not-a-dict", [], "", 0, False):
+        body = run_input(forwardedProps={"configurable": bad})
+        response = test_client.post("/agui/model-agent/run", json=body)
+        assert response.status_code == 422, bad
+
+
+@pytest.mark.parametrize("bad_props", ["not-a-dict", [1, 2], 123, True])
+def test_agui_forwarded_props_wrong_type(mock_agui_agent, test_client, bad_props) -> None:
+    response = test_client.post("/agui/model-agent/run", json=run_input(forwardedProps=bad_props))
     assert response.status_code == 422
+    assert "forwardedProps must be an object" in response.json()["detail"]
+
+
+def test_agui_applies_agent_recursion_limit(monkeypatch, mock_agui_agent, test_client) -> None:
+    monkeypatch.setattr(settings, "AGENT_RECURSION_LIMIT", 42)
+    collect_events(test_client, "/agui/model-agent/run", run_input(thread_id="recursion-limit"))
+    assert captured_recursion_limit == [42]
 
 
 def test_agui_configurable_model_not_available(mock_agui_agent, test_client) -> None:
